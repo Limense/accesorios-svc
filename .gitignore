@@ -1,0 +1,9 @@
+/target
+/database/
+/uploads/
+/private/
+/config/store.toml
+.env
+.claude/settings.local.json
+/tailwindcss
+/tailwindcss.exe

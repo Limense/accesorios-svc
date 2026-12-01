@@ -1,0 +1,13 @@
+# Copy to config/store.toml (gitignored) and edit. Nothing here is hard-coded in the app.
+[store]
+name = "Demo Store"
+whatsapp = "51900000000"     # country code + number, digits only
+currency = "PEN"
+currency_symbol = "S/"
+default_locale = "es"
+locales = ["es", "en"]
+
+[theme]
+# Filled in during phase 1 after the palette is chosen.
+primary = "#1f2937"
+accent = "#b45309"

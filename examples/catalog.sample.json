@@ -1,0 +1,14 @@
+{
+  "products": [
+    { "slug": "aros-dorados-corazon", "category": "earrings", "name": "Aros dorados corazón", "price_cents": 1300, "photo": null,
+      "variants": [{ "label": null, "stock": 5 }] },
+    { "slug": "aros-perla", "category": "earrings", "name": "Aros perla", "price_cents": 1000, "photo": null,
+      "variants": [{ "label": null, "stock": 3 }] },
+    { "slug": "collar-cruz", "category": "necklaces", "name": "Collar cruz", "price_cents": 2500, "photo": null,
+      "variants": [{ "label": null, "stock": 5 }] },
+    { "slug": "pulsera-perlas", "category": "bracelets", "name": "Pulsera de perlas", "price_cents": 2700, "photo": null,
+      "variants": [{ "label": null, "stock": 0 }] },
+    { "slug": "anillo-flor", "category": "rings", "name": "Anillo flor", "price_cents": 1600, "photo": null,
+      "variants": [{ "label": "8", "stock": 2 }, { "label": "9", "stock": 3 }] }
+  ]
+}
