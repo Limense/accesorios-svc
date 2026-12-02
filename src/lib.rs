@@ -3,9 +3,11 @@
 //! Modular monolith, one folder per feature: `handler` (HTTP) and
 //! `repository` (SQL) live side by side, like in cnsv-kiosco.
 
+pub mod auth;
 pub mod catalog;
 pub mod config;
 pub mod db;
 pub mod i18n;
 pub mod money;
+pub mod products;
 pub mod web;

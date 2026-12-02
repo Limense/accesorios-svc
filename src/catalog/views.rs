@@ -3,7 +3,7 @@
 use maud::{Markup, html};
 
 use super::model::{Availability, CategoryCount, ProductDetail, ProductSummary};
-use crate::web::layout::{View, illustration, layout, photo, product_card};
+use crate::web::layout::{View, illustration, layout, photo_detail, product_card};
 
 /// `(key, display name)` pairs used by header, menu and footer.
 pub fn category_links(v: &View<'_>, categories: &[CategoryCount]) -> Vec<(String, String)> {
@@ -141,7 +141,7 @@ pub fn product(
                 span { (p.name) }
             }
             div class="pd" {
-                div class="pd-photo" { (photo(v, p)) }
+                div class="pd-photo" { (photo_detail(v, p)) }
                 div {
                     h1 { (p.name) }
                     div class="pd-price" { (v.money(p.price_cents)) }

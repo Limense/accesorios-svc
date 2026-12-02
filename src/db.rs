@@ -7,8 +7,12 @@ use rusqlite_migration::{M, Migrations};
 use tokio_rusqlite::Connection;
 
 /// Add new migrations at the END of this list; never edit a published one.
-static MIGRATIONS: LazyLock<Migrations<'static>> =
-    LazyLock::new(|| Migrations::new(vec![M::up(include_str!("../migrations/001_init.sql"))]));
+static MIGRATIONS: LazyLock<Migrations<'static>> = LazyLock::new(|| {
+    Migrations::new(vec![
+        M::up(include_str!("../migrations/001_init.sql")),
+        M::up(include_str!("../migrations/002_users.sql")),
+    ])
+});
 
 #[derive(Debug, thiserror::Error)]
 pub enum DbError {
