@@ -8,6 +8,6 @@ default_locale = "es"
 locales = ["es", "en"]
 
 [theme]
-# Filled in during phase 1 after the palette is chosen.
-primary = "#1f2937"
-accent = "#b45309"
+# Palette "Rosa suave". Must be #RRGGBB.
+primary = "#9D3B5B"   # buttons, prices, active chips
+accent = "#7A5C12"    # small highlights (eyebrow text, low-stock notes)

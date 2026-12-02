@@ -17,7 +17,7 @@ Interfaz en inglés completa, favoritos, cupones, ofertas, adelantos, comprobant
 ## Fases
 Una por sesión. Terminada = criterio cumplido, tests en verde y commit.
 
-- [ ] 1. Base y catálogo. Listo si: `cargo run -- import examples/catalog.sample.json` carga los productos de
+- [x] 1. Base y catálogo. Listo si: `cargo run -- import examples/catalog.sample.json` carga los productos de
       ejemplo sin duplicar al repetir, el catálogo se ve en celular y escritorio, los textos salen de
       `locales/` y `/health` responde.
 - [ ] 2. Panel. Listo si: `create-user` funciona, sin sesión no se entra y se puede crear un producto con foto y stock.
