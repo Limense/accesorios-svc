@@ -1,0 +1,413 @@
+/*
+ * Tailwind v4 input. Build with:   .\tailwindcss.exe -i assets/input.css -o static/app.css --minify
+ * (or scripts/css.ps1). The generated static/app.css IS committed, so building
+ * the Rust binary (and CI) never needs Tailwind or Node.
+ *
+ * Palette "Rosa suave". `primary` and `accent` can be overridden per shop from
+ * config/store.toml (see src/web/layout.rs), so never hard-code them elsewhere.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+
+@font-face {
+  font-family: "Fraunces";
+  src: url("/static/fonts/fraunces.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("/static/fonts/manrope.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@theme {
+  --color-bg: #fdf2f4;
+  --color-ink: #3b1f2b;
+  --color-mut: #7a5563;
+  --color-line: #f1d3db;
+  --color-pri: #9d3b5b; /* overridden by theme.primary */
+  --color-gold: #7a5c12; /* overridden by theme.accent */
+  --color-soft: #f6d9e0;
+  --color-rose: #d9aebb;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "Manrope", Arial, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-[15px] leading-normal text-ink antialiased;
+  }
+  main {
+    min-height: 60vh;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  svg {
+    display: block;
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[1200px] px-4 min-[900px]:px-8;
+  }
+
+  /* ---------- header ---------- */
+  .strip {
+    @apply bg-ink px-3 py-2 text-center text-[13px] text-white;
+  }
+  .site-header {
+    @apply sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur;
+  }
+  .header-bar {
+    @apply mx-auto flex h-[62px] max-w-[1200px] items-center gap-2 px-4 min-[900px]:h-[76px] min-[900px]:px-8;
+  }
+  .logo {
+    @apply mx-auto font-serif text-2xl font-bold text-pri min-[900px]:mx-0 min-[900px]:mr-8 min-[900px]:text-[28px];
+  }
+  .icon-btn {
+    @apply grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-line bg-white text-ink;
+  }
+  .menu-btn {
+    @apply min-[900px]:hidden;
+  }
+  .main-nav {
+    @apply hidden min-[900px]:mr-auto min-[900px]:flex min-[900px]:gap-1;
+  }
+  .main-nav a {
+    @apply inline-flex min-h-11 items-center rounded-full px-3.5 font-bold hover:bg-soft;
+  }
+  /* Native popover: do not set `display` here, the browser hides it when closed. */
+  .menu-pop {
+    position: fixed;
+    inset: 0 auto 0 0;
+    margin: 0;
+    width: 84%;
+    max-width: 340px;
+    height: 100vh;
+    border: 0;
+    padding: 0 20px 20px;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    border-radius: 0 24px 24px 0;
+    overflow: auto;
+  }
+  .menu-pop::backdrop {
+    background: rgb(59 31 43 / 0.45);
+  }
+  .menu-pop a {
+    @apply flex min-h-[52px] items-center border-b border-line font-serif text-xl font-semibold;
+  }
+  .menu-head {
+    @apply flex items-center justify-between py-4;
+  }
+  .menu-head strong {
+    @apply font-serif text-[22px];
+  }
+
+  /* ---------- buttons, chips, tags ---------- */
+  .btn {
+    @apply inline-flex min-h-[50px] cursor-pointer items-center justify-center gap-2 rounded-full bg-pri px-6 text-[15px] font-bold text-white;
+  }
+  .btn:hover {
+    background: color-mix(in srgb, var(--color-pri) 85%, black);
+  }
+  .btn-ghost {
+    @apply border border-rose bg-white text-ink;
+  }
+  .btn-ghost:hover {
+    @apply bg-soft;
+  }
+  .btn-light {
+    @apply mt-3 bg-white text-ink;
+  }
+  .btn-light:hover {
+    @apply bg-soft;
+  }
+  .tag {
+    @apply absolute left-2.5 top-2.5 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-ink;
+  }
+  .tag-dark {
+    @apply bg-ink text-white;
+  }
+  .eyebrow {
+    @apply text-xs font-extrabold uppercase tracking-[0.12em] text-gold;
+  }
+
+  /* ---------- photos and placeholders ---------- */
+  .photo {
+    @apply relative block aspect-[4/5] w-full overflow-hidden rounded-[22px];
+    background: linear-gradient(160deg, #f6d9e0, #e8b7c4);
+  }
+  img.photo {
+    @apply object-cover;
+  }
+  .photo svg {
+    @apply absolute left-1/2 top-1/2 w-[58%] -translate-x-1/2 -translate-y-1/2;
+  }
+  .photo[data-cat="necklaces"],
+  .tile[data-cat="necklaces"] {
+    background: linear-gradient(160deg, #f9e4e9, #e3a9ba);
+  }
+  .photo[data-cat="bracelets"],
+  .tile[data-cat="bracelets"] {
+    background: linear-gradient(160deg, #f3cfd9, #dfa3ba);
+  }
+  .photo[data-cat="rings"],
+  .tile[data-cat="rings"] {
+    background: linear-gradient(160deg, #fbe6eb, #edb5c4);
+  }
+
+  /* ---------- home ---------- */
+  .hero {
+    @apply relative mx-3 mt-3 grid overflow-hidden rounded-[28px];
+    background: linear-gradient(160deg, #f9e4e9, #edb5c4);
+  }
+  .hero-art {
+    @apply relative h-[300px];
+  }
+  .hero-art .art-a {
+    @apply absolute left-[8%] top-[6%] w-[56%];
+  }
+  .hero-art .art-b {
+    @apply absolute right-[6%] top-[30%] w-[42%];
+  }
+  .hero-art .art-c {
+    @apply absolute -bottom-[6%] left-[34%] w-[32%] opacity-70;
+  }
+  .hero-copy {
+    @apply px-[22px] pb-7 pt-1;
+  }
+  .hero h1 {
+    @apply mb-2.5 mt-2 font-serif text-[34px] leading-[1.08] font-bold;
+  }
+  .hero .lead {
+    @apply max-w-[420px];
+  }
+  .hero-actions {
+    @apply mt-[18px] flex flex-wrap gap-2.5;
+  }
+  .section {
+    @apply pb-1 pt-9;
+  }
+  .section-head {
+    @apply mb-3.5 flex items-baseline justify-between gap-3;
+  }
+  .section-head h2,
+  .how h2 {
+    @apply font-serif text-[26px] leading-[1.15] font-bold min-[900px]:text-[32px];
+  }
+  .section-head a {
+    @apply inline-flex min-h-11 items-center text-sm font-bold text-pri;
+  }
+  .tiles {
+    @apply grid grid-cols-2 gap-3 min-[640px]:grid-cols-4;
+  }
+  .tile {
+    @apply relative block aspect-square overflow-hidden rounded-3xl;
+    background: linear-gradient(160deg, #f6d9e0, #e8b7c4);
+  }
+  .tile svg {
+    @apply absolute left-1/2 top-[44%] w-[56%] -translate-x-1/2 -translate-y-1/2;
+  }
+  .tile span {
+    @apply absolute inset-x-2.5 bottom-2.5 flex min-h-10 items-center justify-between rounded-full bg-white px-3.5 text-sm font-bold;
+  }
+  .tile small {
+    @apply font-medium text-mut;
+  }
+
+  .rail {
+    @apply -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2;
+    scrollbar-width: none;
+  }
+  .rail .card {
+    @apply w-[64%] shrink-0 snap-start min-[640px]:w-[32%];
+  }
+  .how {
+    @apply mt-9 rounded-[28px] bg-ink px-[22px] py-7 text-white min-[900px]:px-12 min-[900px]:py-11;
+  }
+  .how h2 {
+    @apply mb-4;
+  }
+  .steps {
+    @apply grid gap-4 min-[640px]:grid-cols-3 min-[900px]:gap-8;
+  }
+  .steps > div {
+    @apply flex items-start gap-3.5;
+  }
+  .steps b {
+    @apply grid h-10 w-10 shrink-0 place-items-center rounded-full bg-pri font-serif text-lg;
+  }
+  .steps p {
+    @apply text-sm text-line;
+  }
+  .steps strong {
+    @apply block text-base text-white;
+  }
+  .trust {
+    @apply grid gap-3 pb-2 pt-7 min-[640px]:grid-cols-3;
+  }
+  .trust > div {
+    @apply rounded-2xl border border-line bg-white px-4 py-3.5 text-sm text-mut;
+  }
+  .trust b {
+    @apply block text-ink;
+  }
+
+  /* ---------- cards ---------- */
+  .card {
+    @apply flex flex-col;
+  }
+  .card-photo {
+    @apply relative;
+  }
+  .card-name {
+    @apply mt-3 block px-0.5 font-serif text-base leading-tight font-semibold;
+  }
+  .card-price {
+    @apply px-0.5 pt-0.5 text-base font-extrabold text-pri;
+  }
+  .grid-products {
+    @apply grid grid-cols-2 gap-x-3 gap-y-6 pb-8 min-[640px]:grid-cols-3 min-[640px]:gap-x-5 min-[640px]:gap-y-8 min-[900px]:grid-cols-4 min-[900px]:gap-x-6 min-[900px]:gap-y-10;
+  }
+
+  /* ---------- shop ---------- */
+  .shop-search {
+    @apply mt-4;
+  }
+  .shop-search input {
+    @apply h-[50px] w-full rounded-full border border-rose bg-white px-[18px];
+  }
+  .chips {
+    @apply -mx-4 flex gap-2 overflow-x-auto px-4 pb-3 pt-2.5 min-[900px]:mx-0 min-[900px]:px-0;
+    scrollbar-width: none;
+  }
+  .chips a {
+    @apply inline-flex min-h-11 shrink-0 items-center rounded-full border border-line bg-white px-4 text-sm font-bold;
+  }
+  .chips a[aria-current="true"] {
+    @apply border-pri bg-pri text-white;
+  }
+  .chips small {
+    @apply ml-1.5 font-medium;
+  }
+  .page-title {
+    @apply pb-0.5 pt-4 font-serif text-[28px] leading-[1.15] font-bold;
+  }
+  .sub {
+    @apply pb-3.5 text-sm text-mut;
+  }
+  .empty {
+    @apply py-14 text-center text-mut;
+  }
+
+  /* ---------- product ---------- */
+  .crumbs {
+    @apply flex flex-wrap items-center gap-1.5 py-3 text-[13px] text-mut;
+  }
+  .crumbs a {
+    @apply underline;
+  }
+  .pd {
+    @apply grid gap-5 pb-3 min-[900px]:grid-cols-[5fr_6fr] min-[900px]:gap-14;
+  }
+  .pd-photo .photo {
+    @apply rounded-[26px];
+  }
+  .pd h1 {
+    @apply font-serif text-3xl leading-[1.12] font-bold min-[900px]:text-[40px];
+  }
+  .pd-price {
+    @apply mb-2.5 mt-1.5 text-2xl font-extrabold text-pri;
+  }
+  .label {
+    @apply mb-2 mt-4 text-xs font-extrabold uppercase tracking-[0.08em] text-mut;
+  }
+  .sizes {
+    @apply flex flex-wrap gap-2;
+  }
+  .size {
+    @apply grid min-h-12 min-w-14 place-items-center rounded-[14px] border-[1.5px] border-rose bg-white px-4 font-bold;
+  }
+  .size.is-sold {
+    @apply bg-transparent text-mut line-through;
+  }
+  .low {
+    @apply mt-2 text-[13px] font-bold text-gold;
+  }
+  .acc {
+    @apply mt-6;
+  }
+  .acc details {
+    @apply border-t border-line;
+  }
+  .acc details:last-child {
+    @apply border-b;
+  }
+  .acc summary {
+    @apply flex min-h-12 cursor-pointer list-none items-center justify-between font-bold;
+  }
+  .acc summary::-webkit-details-marker {
+    display: none;
+  }
+  .acc summary::after {
+    content: "+";
+    @apply text-[22px] font-medium;
+  }
+  .acc details[open] summary::after {
+    content: "\2212";
+  }
+  .acc details p {
+    @apply pb-3.5 text-sm text-mut;
+  }
+  .notice {
+    @apply py-20 text-center;
+  }
+  .notice h1 {
+    @apply mb-2 font-serif text-3xl font-bold;
+  }
+  .notice p {
+    @apply mb-6 text-mut;
+  }
+
+  /* ---------- hero on wide screens ---------- */
+  @media (min-width: 900px) {
+    .hero {
+      @apply mx-auto mt-5 min-h-[520px] w-[calc(100%-4rem)] max-w-[1136px] grid-cols-2 rounded-[36px];
+    }
+    .hero-copy {
+      @apply order-1 self-center py-14 pl-14 pr-0;
+    }
+    .hero-art {
+      @apply order-2 h-auto;
+    }
+    .hero h1 {
+      @apply text-[52px];
+    }
+  }
+
+  /* ---------- footer ---------- */
+  .site-footer {
+    @apply mt-11 bg-ink pb-7 pt-9 text-sm text-line;
+  }
+  .footer-grid {
+    @apply grid gap-7 min-[900px]:grid-cols-[2fr_1fr];
+  }
+  .site-footer h3 {
+    @apply mb-2 font-serif text-lg font-bold text-white;
+  }
+  .site-footer p {
+    @apply max-w-80;
+  }
+  .site-footer a:not(.btn) {
+    @apply flex min-h-9 items-center;
+  }
+  .copyright {
+    @apply mt-6 border-t border-[#5b3646] pt-4 text-[13px] text-rose;
+  }
+}

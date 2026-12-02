@@ -1,0 +1,89 @@
+# English can lag behind Spanish in wording, but the keys must match es.toml.
+
+[strip]
+text = "Orders via WhatsApp · Pay with Yape"
+
+[nav]
+home = "Home"
+all = "All"
+menu = "Menu"
+open_menu = "Open menu"
+close_menu = "Close menu"
+search = "Search products"
+main = "Main"
+categories = "Categories"
+breadcrumb = "Breadcrumb"
+
+[hero]
+eyebrow = "New collection"
+title = "Little details that shine on you"
+text = "Earrings, necklaces, bracelets and rings for every day. Order in minutes and pay with Yape."
+cta_shop = "Shop now"
+cta_how = "How to order"
+
+[home]
+categories_title = "Shop by category"
+new_title = "New arrivals"
+see_all = "See all ›"
+
+[how]
+title = "Ordering is easy"
+step1_title = "Pick your pieces"
+step1_text = "Browse the catalog and choose what you like."
+step2_title = "Send it on WhatsApp"
+step2_text = "Your order is written for you, just send it."
+step3_title = "Pay with Yape"
+step3_text = "The shop confirms and you arrange delivery."
+
+[trust]
+yape_title = "Pay with Yape"
+yape_text = "We tell you how once confirmed"
+whatsapp_title = "WhatsApp support"
+whatsapp_text = "Talk directly to the shop"
+account_title = "No account needed"
+account_text = "Just your name and number"
+
+[shop]
+title_all = "The whole shop"
+search_placeholder = "Search earrings, necklaces, bracelets…"
+count_one = "{count} product"
+count_other = "{count} products"
+empty = "We found no products for that search."
+
+[badge]
+low = "Last units"
+sold_out = "Sold out"
+
+[product]
+size = "Size"
+left = "{count} left"
+sold_out = "Sold out"
+related = "You may also like"
+photo_alt = "Photo of {name}"
+how_title = "How to order"
+how_text = "Add to your order, send it on WhatsApp and the shop confirms it. No account needed."
+pay_title = "Payment"
+pay_text = "You pay with Yape. We tell you how once the shop confirms your order."
+delivery_title = "Delivery"
+delivery_text = "You arrange delivery with the shop on WhatsApp."
+stock_title = "Stock"
+stock_text = "Your order does not reserve stock until the shop confirms it."
+
+[category]
+earrings = "Earrings"
+necklaces = "Necklaces"
+bracelets = "Bracelets"
+rings = "Rings"
+
+[footer]
+blurb = "Jewelry and accessories for every day. Choose online, send your order on WhatsApp and pay with Yape."
+whatsapp = "Message on WhatsApp"
+shop_title = "Shop"
+rights = "© {store}"
+
+[errors]
+not_found_title = "We couldn't find that page"
+not_found_text = "The product may no longer be available."
+back_home = "Back to home"
+server_title = "Something went wrong"
+server_text = "Please try again in a few minutes."

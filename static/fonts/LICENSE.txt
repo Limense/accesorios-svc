@@ -1,0 +1,6 @@
+Fraunces (c) 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces)
+Manrope (c) 2018 The Manrope Project Authors (github.com/sharanda/manrope)
+
+Both fonts are licensed under the SIL Open Font License, Version 1.1,
+available at https://openfontlicense.org. Files come from the npm packages
+@fontsource-variable/fraunces and @fontsource-variable/manrope (latin subset).

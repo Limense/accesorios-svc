@@ -1,0 +1,90 @@
+# Spanish is the complete locale. Every key here must also exist in en.toml
+# (a test fails otherwise). Placeholders use {name}.
+
+[strip]
+text = "Pedidos por WhatsApp · Pago por Yape"
+
+[nav]
+home = "Inicio"
+all = "Todo"
+menu = "Menú"
+open_menu = "Abrir menú"
+close_menu = "Cerrar menú"
+search = "Buscar productos"
+main = "Principal"
+categories = "Categorías"
+breadcrumb = "Ruta"
+
+[hero]
+eyebrow = "Nueva colección"
+title = "Detalles que brillan contigo"
+text = "Aros, collares, pulseras y anillos para tu día a día. Pides en minutos y pagas con Yape."
+cta_shop = "Ver la tienda"
+cta_how = "Cómo pedir"
+
+[home]
+categories_title = "Compra por categoría"
+new_title = "Novedades"
+see_all = "Ver todo ›"
+
+[how]
+title = "Pedir es fácil"
+step1_title = "Elige tus piezas"
+step1_text = "Mira el catálogo y escoge lo que te guste."
+step2_title = "Envía por WhatsApp"
+step2_text = "Tu pedido sale escrito, solo envíalo."
+step3_title = "Paga con Yape"
+step3_text = "La tienda confirma y coordinan la entrega."
+
+[trust]
+yape_title = "Pagas con Yape"
+yape_text = "Te indicamos cómo al confirmar"
+whatsapp_title = "Atención por WhatsApp"
+whatsapp_text = "Hablas directo con la tienda"
+account_title = "Sin crear cuenta"
+account_text = "Solo tu nombre y tu número"
+
+[shop]
+title_all = "Toda la tienda"
+search_placeholder = "Buscar aros, collares, pulseras…"
+count_one = "{count} producto"
+count_other = "{count} productos"
+empty = "No encontramos productos con esa búsqueda."
+
+[badge]
+low = "Últimas unidades"
+sold_out = "Agotado"
+
+[product]
+size = "Talla"
+left = "Quedan {count} disponibles"
+sold_out = "Producto agotado"
+related = "También te puede gustar"
+photo_alt = "Foto de {name}"
+how_title = "Cómo pedir"
+how_text = "Agrega al pedido, envíalo por WhatsApp y la tienda lo confirma. No necesitas crear una cuenta."
+pay_title = "Pago"
+pay_text = "Pagas con Yape. Te indicamos cómo hacerlo cuando la tienda confirma tu pedido."
+delivery_title = "Entrega"
+delivery_text = "Coordinas la entrega con la tienda por WhatsApp."
+stock_title = "Stock"
+stock_text = "Tu pedido no descuenta stock hasta que la tienda lo confirma."
+
+[category]
+earrings = "Aros"
+necklaces = "Collares"
+bracelets = "Pulseras"
+rings = "Anillos"
+
+[footer]
+blurb = "Joyería y accesorios para cada día. Eliges en la web, envías tu pedido por WhatsApp y pagas con Yape."
+whatsapp = "Escribir por WhatsApp"
+shop_title = "Tienda"
+rights = "© {store}"
+
+[errors]
+not_found_title = "No encontramos esa página"
+not_found_text = "Puede que el producto ya no esté disponible."
+back_home = "Volver al inicio"
+server_title = "Algo salió mal"
+server_text = "Intenta de nuevo en unos minutos."
