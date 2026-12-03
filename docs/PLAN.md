@@ -20,7 +20,7 @@ Una por sesión. Terminada = criterio cumplido, tests en verde y commit.
 - [x] 1. Base y catálogo. Listo si: `cargo run -- import examples/catalog.sample.json` carga los productos de
       ejemplo sin duplicar al repetir, el catálogo se ve en celular y escritorio, los textos salen de
       `locales/` y `/health` responde.
-- [ ] 2. Panel. Listo si: `create-user` funciona, sin sesión no se entra y se puede crear un producto con foto y stock.
+- [x] 2. Panel. Listo si: `create-user` funciona, sin sesión no se entra y se puede crear un producto con foto y stock.
 - [ ] 3. Pedidos. Listo si: el total lo calcula el servidor, confirmar descuenta stock una vez y sin stock suficiente no cambia nada.
 - [ ] 4. Entrega y pago. Listo si: se marca pagado y entregado y anular devuelve stock una sola vez.
 - [ ] 5. Producción. Listo si: hay pruebas e2e en `e2e/` (Playwright Test), CI, respaldo probado

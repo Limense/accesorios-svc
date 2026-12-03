@@ -410,4 +410,131 @@
   .copyright {
     @apply mt-6 border-t border-[#5b3646] pt-4 text-[13px] text-rose;
   }
+
+  /* ---------- admin ---------- */
+  .admin-bar {
+    @apply border-b border-line bg-white;
+  }
+  .admin-bar-row {
+    @apply flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 py-1.5;
+  }
+  .admin-bar .logo {
+    @apply mx-0 text-xl min-[900px]:mr-0 min-[900px]:text-xl;
+  }
+  .admin-badge {
+    @apply rounded-full bg-soft px-2.5 py-0.5 text-xs font-bold text-pri;
+  }
+  .admin-nav {
+    @apply ml-auto flex items-center gap-1;
+  }
+  .admin-nav a,
+  .btn-link {
+    @apply inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-sm font-bold text-ink hover:bg-soft;
+  }
+  .admin-logout {
+    @apply m-0;
+  }
+  .btn-link {
+    @apply border-0 bg-transparent;
+  }
+  .admin-main {
+    @apply pb-16 pt-2;
+  }
+  .admin-head {
+    @apply flex flex-wrap items-center justify-between gap-3 pb-3;
+  }
+  .btn-sm {
+    @apply min-h-11 px-4 text-sm;
+  }
+
+  .panel {
+    @apply mt-4 rounded-3xl border border-line bg-white p-5 min-[900px]:p-7;
+  }
+  .panel-narrow {
+    @apply mx-auto mt-10 max-w-md;
+  }
+  .panel-title {
+    @apply mb-3 font-serif text-xl font-bold;
+  }
+  .form {
+    @apply flex flex-col gap-4;
+  }
+  .field {
+    @apply flex flex-col gap-1.5 text-sm font-bold;
+  }
+  .input {
+    @apply min-h-12 w-full rounded-xl border border-rose bg-white px-3.5 text-[15px] font-medium text-ink;
+  }
+  .hint {
+    @apply text-[13px] font-medium text-mut;
+  }
+  .hint a {
+    @apply underline;
+  }
+  .alert {
+    @apply mt-3 rounded-xl border border-line bg-soft px-4 py-3 text-sm font-medium;
+  }
+  .alert-ok {
+    @apply border-[#b9d8c0] bg-[#eaf6ed] text-[#1f5130];
+  }
+  .alert-error {
+    @apply border-[#e3a9a9] bg-[#fdeaea] text-[#7a1f1f];
+  }
+  .pill {
+    @apply inline-block rounded-full bg-soft px-2.5 py-0.5 text-xs font-bold;
+  }
+  .pill-off {
+    @apply bg-ink text-white;
+  }
+
+  .admin-list {
+    @apply mt-2 flex flex-col gap-2.5;
+  }
+  .admin-row {
+    @apply flex items-center gap-3 rounded-2xl border border-line bg-white p-2.5 pr-3;
+  }
+  .admin-thumb {
+    @apply block h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-soft;
+  }
+  .admin-thumb-img {
+    @apply grid h-full w-full place-items-center object-cover;
+  }
+  .admin-thumb-empty svg {
+    @apply h-9 w-9 text-rose;
+  }
+  .admin-row-main {
+    @apply min-w-0 flex-1;
+  }
+  .admin-row-name {
+    @apply block truncate font-bold hover:underline;
+  }
+  .admin-row-meta {
+    @apply text-[13px] text-mut;
+  }
+
+  .sizes-box {
+    @apply flex flex-col gap-2 rounded-2xl border border-line p-4;
+  }
+  .sizes-box legend {
+    @apply px-2 text-sm font-bold;
+  }
+  .size-row {
+    @apply grid grid-cols-2 items-center gap-2;
+  }
+  .size-name {
+    @apply font-bold;
+  }
+
+  .photo-preview {
+    @apply mb-3 grid h-[200px] w-[160px] place-items-center overflow-hidden rounded-2xl bg-soft;
+  }
+  .photo-preview img {
+    @apply h-full w-full object-cover;
+  }
+  .photo-empty svg {
+    @apply h-16 w-16 text-rose;
+  }
+  .photo-box .btn {
+    @apply mt-1;
+  }
 }

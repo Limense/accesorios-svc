@@ -1,15 +1,13 @@
 //! Integration tests: a real SQLite database (in memory) and the real router.
 
 use std::path::Path;
-use std::sync::Arc;
 
+use accesorios_svc::auth::session::Keys;
 use accesorios_svc::catalog::import::{
     CatalogFile, ImportProduct, ImportVariant, apply, import_file,
 };
-use accesorios_svc::catalog::repository::CatalogRepository;
 use accesorios_svc::config::Config;
 use accesorios_svc::db;
-use accesorios_svc::i18n::I18n;
 use accesorios_svc::web::{AppState, router};
 use axum::Router;
 use axum::body::{Body, to_bytes};
@@ -29,11 +27,7 @@ async fn seeded() -> (Router, Connection) {
         .await
         .expect("import sample");
     let config = Config::from_toml(include_str!("../config/store.example.toml")).unwrap();
-    let state = AppState {
-        repo: CatalogRepository::new(conn.clone()),
-        config: Arc::new(config),
-        i18n: Arc::new(I18n::load()),
-    };
+    let state = AppState::new(conn.clone(), config, Keys::random().unwrap());
     (router(state), conn)
 }
 
@@ -260,12 +254,8 @@ async fn product_names_are_html_escaped() {
     apply(&conn, accesorios_svc::catalog::import::parse(json).unwrap())
         .await
         .unwrap();
-    let state = AppState {
-        repo: CatalogRepository::new(conn),
-        config: Arc::new(Config::from_toml(include_str!("../config/store.example.toml")).unwrap()),
-        i18n: Arc::new(I18n::load()),
-    };
-    let app = router(state);
+    let config = Config::from_toml(include_str!("../config/store.example.toml")).unwrap();
+    let app = router(AppState::new(conn, config, Keys::random().unwrap()));
     let (_, body) = get(&app, "/producto/xss").await;
     assert!(body.contains("&lt;script&gt;"));
     assert!(!body.contains("<script>alert(1)"));

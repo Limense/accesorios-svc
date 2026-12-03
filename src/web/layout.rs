@@ -51,7 +51,7 @@ impl<'a> View<'a> {
 }
 
 /// Theme colors come from the (validated) store config.
-fn theme_css(cfg: &Config) -> String {
+pub(crate) fn theme_css(cfg: &Config) -> String {
     format!(
         ":root{{--color-pri:{};--color-gold:{}}}",
         cfg.theme.primary, cfg.theme.accent
@@ -188,10 +188,20 @@ pub fn illustration(kind: &str) -> Markup {
 }
 
 /// The product photo, or a placeholder when none has been uploaded yet.
+/// Card thumbnail (lists, grids).
 pub fn photo(v: &View<'_>, p: &ProductSummary) -> Markup {
+    photo_with(v, p, false)
+}
+
+/// Full-size picture for the product page.
+pub fn photo_detail(v: &View<'_>, p: &ProductSummary) -> Markup {
+    photo_with(v, p, true)
+}
+
+fn photo_with(v: &View<'_>, p: &ProductSummary, detail: bool) -> Markup {
     let alt = v.tf("product.photo_alt", &[("name", &p.name)]);
     html! {
-        @if let Some(file) = &p.photo {
+        @if let Some(file) = p.photo.as_deref().map(|f| if detail { f.to_string() } else { crate::products::photos::thumb_name(f) }) {
             // Explicit width/height avoid layout shift; photos are 4:5.
             img class="photo photo-img" src={"/uploads/" (file)} alt=(alt)
                 width="520" height="650" loading="lazy" decoding="async";

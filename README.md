@@ -16,6 +16,18 @@ Orders go out through WhatsApp and payments are confirmed by hand (Yape, Peru).
 
 Copy `config/store.example.toml` to `config/store.toml` and edit it. Sample data lives in `examples/`.
 
+## Admin panel
+
+```sh
+cargo run -- create-user carla   # asks for the password (hidden); reset with set-password
+cargo run                        # then open /admin/login
+```
+
+There is no public sign-up: accounts are created from the command line only.
+Environment variables (all optional): `DATABASE_PATH`, `BIND_ADDR`, `SESSION_SECRET`
+(otherwise a `session.key` file is created next to the database), `UPLOADS_DIR`
+(public product photos) and `ORIGINALS_DIR` (private, never served).
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).

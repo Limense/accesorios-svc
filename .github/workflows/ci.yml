@@ -31,3 +31,11 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
+
+  deny:
+    # Vulnerabilities, yanked crates, licenses and unknown sources in dependencies.
+    if: ${{ hashFiles('Cargo.toml') != '' }}
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: EmbarkStudios/cargo-deny-action@v2

@@ -16,6 +16,17 @@ Los pedidos salen por WhatsApp y el pago (Yape, Perú) se confirma a mano.
 
 Copia `config/store.example.toml` a `config/store.toml` y edítalo. Los datos de ejemplo están en `examples/`.
 
+## Panel de administración
+
+```sh
+cargo run -- create-user carla   # pide la contraseña (oculta); para cambiarla: set-password
+cargo run                        # luego abre /admin/login
+```
+
+No hay registro público: las cuentas se crean solo por terminal. Variables de entorno (todas opcionales):
+`DATABASE_PATH`, `BIND_ADDR`, `SESSION_SECRET` (si falta, se crea `session.key` junto a la base),
+`UPLOADS_DIR` (fotos públicas) y `ORIGINALS_DIR` (privada, nunca se sirve).
+
 ## Contribuir
 
 Ver [CONTRIBUTING.md](CONTRIBUTING.md). Reportes de seguridad: [SECURITY.md](SECURITY.md).
