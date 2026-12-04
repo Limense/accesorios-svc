@@ -9,5 +9,6 @@ pub mod config;
 pub mod db;
 pub mod i18n;
 pub mod money;
+pub mod orders;
 pub mod products;
 pub mod web;

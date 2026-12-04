@@ -4,6 +4,7 @@
 text = "Orders via WhatsApp · Pay with Yape"
 
 [nav]
+cart = "Cart"
 home = "Home"
 all = "All"
 menu = "Menu"
@@ -148,3 +149,79 @@ price = "Write a valid price, for example 13.50."
 stock = "Stock must be a whole number between 0 and 100000."
 size_label = "Each size needs a name (up to 20 characters)."
 duplicate_size = "Some sizes are repeated."
+
+[cart]
+title = "Your cart"
+add = "Add to cart"
+added = "Added to your cart."
+max = "You reached the maximum per product."
+needs_js = "Turn on JavaScript to use the cart, or message us on WhatsApp."
+empty = "Your cart is empty."
+keep_shopping = "Keep shopping"
+remove = "Remove"
+less = "One less"
+more = "One more"
+total = "Total"
+sold_out = "Sold out for now"
+only_left = "Only {count} left"
+load_error = "We could not load your cart. Reload the page."
+
+[checkout]
+title = "Your details"
+name = "Name"
+phone = "Mobile (WhatsApp)"
+phone_hint = "We will message this number to confirm."
+note = "Note (optional)"
+note_hint = "For example: size, color or if it is a gift."
+submit = "Place order"
+promise = "You pay nothing yet. We confirm your order on WhatsApp first."
+
+[checkout.error]
+name = "Enter your name (2 to 60 characters)."
+phone = "Enter a valid mobile number, digits only (8 to 15)."
+empty = "Your cart is empty."
+cart = "There was a problem with your cart. Check it and try again."
+unavailable = "A product in your cart is no longer available. Remove it and try again."
+too_many = "You placed many orders in a row. Wait a few minutes and try again."
+
+[placed]
+title = "We got your order!"
+code_label = "Your order code"
+next = "Send the order to us on WhatsApp so we can confirm it."
+whatsapp = "Send on WhatsApp"
+pending_note = "Your order stays pending until the shop confirms it."
+summary = "Summary"
+
+[whatsapp]
+greeting = "Hi, I want to confirm my order {code}:"
+line = "{qty} × {name} — {subtotal}"
+total = "Total: {total}"
+
+[orders]
+title = "Orders"
+empty = "There are no orders yet."
+code = "Code"
+customer = "Customer"
+phone = "Mobile"
+note = "Note"
+total = "Total"
+date = "Date"
+items = "Items"
+item_count = "{count} pcs"
+confirm = "Confirm order"
+cancel = "Cancel order"
+back = "Back to orders"
+contact = "Message on WhatsApp"
+confirmed_ok = "Order confirmed. Stock has been deducted."
+cancelled_ok = "Order cancelled."
+not_pending = "This order is already {status}; nothing was changed."
+out_of_stock = "Not enough stock of {name} {label}: {wanted} requested, {available} available. Nothing was changed."
+cancel_later = "Cancelling an already confirmed order arrives in the next phase."
+unit_price = "Price"
+pending_count = "{count} to confirm"
+
+[orders.status]
+pending = "Pending"
+confirmed = "Confirmed"
+delivered = "Delivered"
+cancelled = "Cancelled"

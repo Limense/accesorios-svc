@@ -1,4 +1,5 @@
-//! Login throttle: after too many failures from one address, wait a while.
+//! Per-address throttle: after too many hits from one address, wait a while.
+//! Used for login failures and for public order creation.
 //!
 //! Kept in memory on purpose. A restart forgets the counters, which is fine
 //! for a single small shop; the point is to make guessing passwords slow.
@@ -17,14 +18,30 @@ struct Entry {
     window_start: Instant,
 }
 
-#[derive(Default)]
 pub struct LoginLimiter {
     entries: Mutex<HashMap<String, Entry>>,
+    max: u32,
+    window: Duration,
+}
+
+impl Default for LoginLimiter {
+    fn default() -> Self {
+        Self::with_limits(MAX_FAILURES, WINDOW)
+    }
 }
 
 impl LoginLimiter {
+    /// The login defaults: 5 failures per 15 minutes.
     pub fn new() -> Self {
         Self::default()
+    }
+
+    pub fn with_limits(max: u32, window: Duration) -> Self {
+        Self {
+            entries: Mutex::new(HashMap::new()),
+            max,
+            window,
+        }
     }
 
     /// Seconds to wait when `key` is blocked, `None` when it may try.
@@ -32,22 +49,22 @@ impl LoginLimiter {
         let map = self.entries.lock().expect("limiter lock poisoned");
         let entry = map.get(key)?;
         let elapsed = now.saturating_duration_since(entry.window_start);
-        if elapsed >= WINDOW || entry.failures < MAX_FAILURES {
+        if elapsed >= self.window || entry.failures < self.max {
             return None;
         }
-        Some((WINDOW - elapsed).as_secs().max(1))
+        Some((self.window - elapsed).as_secs().max(1))
     }
 
     pub fn record_failure(&self, key: &str, now: Instant) {
         let mut map = self.entries.lock().expect("limiter lock poisoned");
         if map.len() >= PRUNE_AT {
-            map.retain(|_, e| now.saturating_duration_since(e.window_start) < WINDOW);
+            map.retain(|_, e| now.saturating_duration_since(e.window_start) < self.window);
         }
         let entry = map.entry(key.to_string()).or_insert(Entry {
             failures: 0,
             window_start: now,
         });
-        if now.saturating_duration_since(entry.window_start) >= WINDOW {
+        if now.saturating_duration_since(entry.window_start) >= self.window {
             entry.failures = 0;
             entry.window_start = now;
         }

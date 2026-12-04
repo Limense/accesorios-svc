@@ -24,11 +24,13 @@ use tower_http::trace::TraceLayer;
 
 use crate::auth::Auth;
 use crate::auth::handler as auth_handler;
+use crate::auth::rate_limit::LoginLimiter;
 use crate::auth::session::Keys;
 use crate::catalog::repository::CatalogRepository;
 use crate::catalog::{handler as catalog_handler, views::category_links};
 use crate::config::Config;
 use crate::i18n::I18n;
+use crate::orders::repository::OrdersRepository;
 use crate::products::photos::Paths;
 use crate::products::repository::ProductsRepository;
 use layout::{View, error_page};
@@ -45,6 +47,9 @@ pub struct AppState {
     pub i18n: Arc<I18n>,
     pub auth: Auth,
     pub products: ProductsRepository,
+    pub orders: OrdersRepository,
+    /// Throttles public order creation per address.
+    pub order_limiter: Arc<LoginLimiter>,
     pub paths: Arc<Paths>,
     /// One photo is processed at a time: decoding is memory hungry and the
     /// shop has a single owner, so queueing is better than exhausting RAM.
@@ -67,6 +72,11 @@ impl AppState {
             config: Arc::new(config),
             i18n: Arc::new(I18n::load()),
             products: ProductsRepository::new(conn.clone()),
+            orders: OrdersRepository::new(conn.clone()),
+            order_limiter: Arc::new(LoginLimiter::with_limits(
+                crate::orders::handler::MAX_ORDERS,
+                crate::orders::handler::ORDER_WINDOW,
+            )),
             auth: Auth::new(conn, keys),
             paths: Arc::new(paths),
             photo_gate: Arc::new(tokio::sync::Semaphore::new(1)),
@@ -97,6 +107,8 @@ pub fn router(state: AppState) -> Router {
         .merge(catalog_handler::routes())
         .merge(auth_handler::routes())
         .merge(crate::products::handler::routes())
+        .merge(crate::orders::handler::routes())
+        .merge(crate::orders::admin::routes())
         .route("/static/{*path}", get(static_file))
         .nest("/uploads", uploads)
         .layer(DefaultBodyLimit::max(FORM_BODY_LIMIT))
