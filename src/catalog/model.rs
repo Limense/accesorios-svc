@@ -34,6 +34,7 @@ impl ProductSummary {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Variant {
+    pub id: i64,
     /// `None` for products without sizes (stored as an empty label).
     pub label: Option<String>,
     pub stock: i64,

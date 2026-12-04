@@ -2,7 +2,7 @@
 
 use maud::{Markup, html};
 
-use super::model::{Availability, CategoryCount, ProductDetail, ProductSummary};
+use super::model::{Availability, CategoryCount, ProductDetail, ProductSummary, Variant};
 use crate::web::layout::{View, illustration, layout, photo_detail, product_card};
 
 /// `(key, display name)` pairs used by header, menu and footer.
@@ -145,17 +145,7 @@ pub fn product(
                 div {
                     h1 { (p.name) }
                     div class="pd-price" { (v.money(p.price_cents)) }
-                    @if has_sizes {
-                        div class="label" { (v.t("product.size")) }
-                        div class="sizes" {
-                            @for variant in &detail.variants {
-                                @let sold = variant.stock <= 0;
-                                span class={"size" @if sold { " is-sold" }} {
-                                    (variant.label.as_deref().unwrap_or(""))
-                                }
-                            }
-                        }
-                    }
+                    (buy_form(v, &detail.variants, has_sizes))
                     @match p.availability() {
                         Availability::SoldOut => p class="low" { (v.t("product.sold_out")) },
                         Availability::Low => p class="low" {
@@ -194,4 +184,34 @@ pub fn product(
         }
     };
     layout(v, Some(&p.name), &links, body)
+}
+
+/// Size picker and "add to cart". The cart itself lives in the browser (see
+/// `static/cart.js`); this form never submits anywhere.
+fn buy_form(v: &View<'_>, variants: &[Variant], has_sizes: bool) -> Markup {
+    let first_free = variants.iter().find(|x| x.stock > 0).map(|x| x.id);
+    html! {
+        div class="buy" data-buy data-msg-added=(v.t("cart.added")) data-msg-max=(v.t("cart.max")) {
+            @if has_sizes {
+                div class="label" id="size-label" { (v.t("product.size")) }
+                div class="sizes" role="radiogroup" aria-labelledby="size-label" {
+                    @for variant in variants {
+                        @let sold = variant.stock <= 0;
+                        label class={"size" @if sold { " is-sold" }} {
+                            input class="sr-only" type="radio" name="variant" value=(variant.id)
+                                disabled[sold] checked[Some(variant.id) == first_free];
+                            span { (variant.label.as_deref().unwrap_or("")) }
+                        }
+                    }
+                }
+            } @else if let Some(only) = variants.first() {
+                input type="hidden" name="variant" value=(only.id);
+            }
+            @if first_free.is_some() {
+                button class="btn btn-block" type="button" data-add { (v.t("cart.add")) }
+                p class="hint" data-buy-status role="status" {}
+                noscript { p class="hint" { (v.t("cart.needs_js")) } }
+            }
+        }
+    }
 }

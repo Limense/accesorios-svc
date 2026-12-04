@@ -28,6 +28,7 @@ pub fn admin_shell(v: &View<'_>, title: &str, user: Option<&AdminUser>, body: Ma
                         span class="admin-badge" { (v.t("admin.panel")) }
                         @if let Some(user) = user {
                             nav class="admin-nav" aria-label=(v.t("admin.nav")) {
+                                a href="/admin/pedidos" { (v.t("orders.title")) }
                                 a href="/admin/productos" { (v.t("admin.products.title")) }
                                 a href="/" { (v.t("admin.view_shop")) }
                             }

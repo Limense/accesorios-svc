@@ -28,6 +28,11 @@ Environment variables (all optional): `DATABASE_PATH`, `BIND_ADDR`, `SESSION_SEC
 (otherwise a `session.key` file is created next to the database), `UPLOADS_DIR`
 (public product photos) and `ORIGINALS_DIR` (private, never served).
 
+## Orders
+
+Shoppers fill a cart in the browser, place a pending order and are sent to WhatsApp with its code.
+In `/admin/pedidos` the owner confirms it (stock is deducted then, all or nothing) or cancels it.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).

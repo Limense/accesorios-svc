@@ -78,6 +78,7 @@ pub fn layout(
                 link rel="preload" href="/static/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin;
                 link rel="stylesheet" href="/static/app.css";
                 style { (PreEscaped(theme_css(v.cfg))) }
+                script src="/static/cart.js" defer {}
             }
             body {
                 div class="strip" { (v.t("strip.text")) }
@@ -85,6 +86,16 @@ pub fn layout(
                 main { (body) }
                 (footer(v, categories))
             }
+        }
+    }
+}
+
+fn icon_bag() -> Markup {
+    html! {
+        svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" {
+            path d="M5 8h14l-1 12H6L5 8Z" {}
+            path d="M9 8a3 3 0 0 1 6 0" {}
         }
     }
 }
@@ -118,6 +129,10 @@ fn header(v: &View<'_>, categories: &[(String, String)]) -> Markup {
                     }
                 }
                 a class="icon-btn" href="/tienda#buscar" aria-label=(v.t("nav.search")) { (icon_search()) }
+                a class="icon-btn cart-link" href="/carrito" aria-label=(v.t("nav.cart")) {
+                    (icon_bag())
+                    span class="cart-count" data-cart-count hidden { "0" }
+                }
             }
             // Mobile menu: a native popover, so it needs no JavaScript.
             nav id="menu" popover class="menu-pop" aria-label=(v.t("nav.menu")) {

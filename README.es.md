@@ -27,6 +27,11 @@ No hay registro público: las cuentas se crean solo por terminal. Variables de e
 `DATABASE_PATH`, `BIND_ADDR`, `SESSION_SECRET` (si falta, se crea `session.key` junto a la base),
 `UPLOADS_DIR` (fotos públicas) y `ORIGINALS_DIR` (privada, nunca se sirve).
 
+## Pedidos
+
+La clienta arma su carrito en el navegador, hace un pedido pendiente y pasa a WhatsApp con su código.
+En `/admin/pedidos` la dueña lo confirma (recién ahí se descuenta el stock, todo o nada) o lo anula.
+
 ## Contribuir
 
 Ver [CONTRIBUTING.md](CONTRIBUTING.md). Reportes de seguridad: [SECURITY.md](SECURITY.md).

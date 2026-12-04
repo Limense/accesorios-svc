@@ -5,6 +5,7 @@
 text = "Pedidos por WhatsApp · Pago por Yape"
 
 [nav]
+cart = "Carrito"
 home = "Inicio"
 all = "Todo"
 menu = "Menú"
@@ -149,3 +150,79 @@ price = "Escribe un precio válido, por ejemplo 13.50."
 stock = "El stock debe ser un número entero entre 0 y 100000."
 size_label = "Cada talla necesita un nombre (hasta 20 letras)."
 duplicate_size = "Hay tallas repetidas."
+
+[cart]
+title = "Tu carrito"
+add = "Agregar al carrito"
+added = "Agregado al carrito."
+max = "Llegaste al máximo por producto."
+needs_js = "Para usar el carrito activa JavaScript, o escríbenos por WhatsApp."
+empty = "Tu carrito está vacío."
+keep_shopping = "Seguir viendo productos"
+remove = "Quitar"
+less = "Una unidad menos"
+more = "Una unidad más"
+total = "Total"
+sold_out = "Agotado por ahora"
+only_left = "Solo quedan {count}"
+load_error = "No pudimos cargar tu carrito. Recarga la página."
+
+[checkout]
+title = "Tus datos"
+name = "Nombre"
+phone = "Celular (WhatsApp)"
+phone_hint = "Te escribiremos a este número para confirmar."
+note = "Nota (opcional)"
+note_hint = "Por ejemplo: talla, color o si es regalo."
+submit = "Hacer pedido"
+promise = "Aún no pagas nada. Primero confirmamos tu pedido por WhatsApp."
+
+[checkout.error]
+name = "Escribe tu nombre (entre 2 y 60 letras)."
+phone = "Escribe un celular válido, solo números (8 a 15 dígitos)."
+empty = "Tu carrito está vacío."
+cart = "Hubo un problema con tu carrito. Revísalo e inténtalo de nuevo."
+unavailable = "Un producto de tu carrito ya no está disponible. Quítalo e inténtalo de nuevo."
+too_many = "Hiciste muchos pedidos seguidos. Espera unos minutos e inténtalo otra vez."
+
+[placed]
+title = "¡Recibimos tu pedido!"
+code_label = "Tu código de pedido"
+next = "Envíanos el pedido por WhatsApp para que lo confirmemos."
+whatsapp = "Enviar por WhatsApp"
+pending_note = "Tu pedido queda pendiente hasta que la tienda lo confirme."
+summary = "Resumen"
+
+[whatsapp]
+greeting = "Hola, quiero confirmar mi pedido {code}:"
+line = "{qty} × {name} — {subtotal}"
+total = "Total: {total}"
+
+[orders]
+title = "Pedidos"
+empty = "Todavía no hay pedidos."
+code = "Código"
+customer = "Cliente"
+phone = "Celular"
+note = "Nota"
+total = "Total"
+date = "Fecha"
+items = "Productos"
+item_count = "{count} u."
+confirm = "Confirmar pedido"
+cancel = "Anular pedido"
+back = "Volver a pedidos"
+contact = "Escribir por WhatsApp"
+confirmed_ok = "Pedido confirmado. El stock ya se descontó."
+cancelled_ok = "Pedido anulado."
+not_pending = "Este pedido ya está {status}; no se cambió nada."
+out_of_stock = "No hay stock suficiente de {name} {label}: pidieron {wanted} y hay {available}. No se cambió nada."
+cancel_later = "Anular un pedido ya confirmado llega en la siguiente fase."
+unit_price = "Precio"
+pending_count = "{count} por confirmar"
+
+[orders.status]
+pending = "Pendiente"
+confirmed = "Confirmado"
+delivered = "Entregado"
+cancelled = "Anulado"

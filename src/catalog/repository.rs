@@ -102,14 +102,15 @@ impl CatalogRepository {
                     Err(e) => return Err(e),
                 };
                 let mut stmt = c.prepare(
-                    "SELECT label, stock FROM variants WHERE product_id = ?1 ORDER BY id",
+                    "SELECT id, label, stock FROM variants WHERE product_id = ?1 ORDER BY id",
                 )?;
                 let variants = stmt
                     .query_map([summary.id], |r| {
-                        let label: String = r.get(0)?;
+                        let label: String = r.get(1)?;
                         Ok(Variant {
+                            id: r.get(0)?,
                             label: (!label.is_empty()).then_some(label),
-                            stock: r.get(1)?,
+                            stock: r.get(2)?,
                         })
                     })?
                     .collect::<Result<Vec<_>, _>>()?;

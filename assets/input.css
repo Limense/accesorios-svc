@@ -537,4 +537,113 @@
   .photo-box .btn {
     @apply mt-1;
   }
+
+  /* ---------- cart, checkout, orders ---------- */
+  .buy {
+    @apply mt-4 flex flex-col gap-3;
+  }
+  .btn-block {
+    @apply w-full;
+  }
+  .size {
+    @apply cursor-pointer has-[:checked]:border-pri has-[:checked]:bg-pri has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-pri;
+  }
+  .size.is-sold {
+    @apply cursor-not-allowed;
+  }
+  .cart-link {
+    @apply relative;
+  }
+  .cart-count {
+    @apply absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-pri px-1 text-[11px] font-bold leading-none text-white;
+  }
+  .cart-page {
+    @apply pb-16;
+  }
+  .cart-list {
+    @apply flex flex-col gap-3;
+  }
+  .cart-line {
+    @apply grid grid-cols-[64px_1fr_auto] items-center gap-x-3 gap-y-2 rounded-2xl border border-line bg-white p-3;
+  }
+  .cart-thumb {
+    @apply row-span-2 block h-20 w-16 overflow-hidden rounded-xl bg-soft;
+  }
+  .cart-thumb img {
+    @apply h-full w-full object-cover;
+  }
+  .cart-info {
+    @apply flex min-w-0 flex-col gap-0.5;
+  }
+  .cart-warn {
+    @apply text-[13px] font-bold text-gold;
+  }
+  .cart-sub {
+    @apply text-right;
+  }
+  .cart-qty {
+    @apply col-start-2 flex items-center gap-3 font-bold;
+  }
+  .qty-btn {
+    @apply grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-rose bg-white text-lg font-bold disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .cart-remove {
+    @apply col-start-3 justify-self-end;
+  }
+  .cart-total {
+    @apply mt-4 flex items-center justify-between rounded-2xl bg-soft px-4 py-3 text-lg;
+  }
+  .cart-empty {
+    @apply flex flex-col items-start gap-3;
+  }
+  #checkout {
+    @apply mt-6;
+  }
+  .placed {
+    @apply flex flex-col gap-3;
+  }
+  .placed-code {
+    @apply font-serif text-4xl font-bold tracking-[0.15em] text-pri;
+  }
+  .placed-line {
+    @apply flex items-baseline justify-between gap-3;
+  }
+
+  .order-row {
+    @apply flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-line bg-white p-3 pr-4;
+  }
+  .order-row-main {
+    @apply min-w-0 flex-1;
+  }
+  .order-code {
+    @apply font-mono text-[15px] font-bold tracking-wider hover:underline;
+  }
+  .pill-pending {
+    @apply bg-[#fff1cc] text-[#6b4a00];
+  }
+  .pill-confirmed,
+  .pill-delivered {
+    @apply bg-[#dff3e4] text-[#1f5130];
+  }
+  .pill-cancelled {
+    @apply bg-ink text-white;
+  }
+  .order-facts {
+    @apply grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5;
+  }
+  .order-facts dt {
+    @apply text-[13px] font-bold text-mut;
+  }
+  .order-actions {
+    @apply flex flex-wrap items-center gap-3;
+  }
+  .order-actions {
+    @apply mt-4;
+  }
+  .order-facts + p {
+    @apply mt-4;
+  }
+  .page-title .order-code {
+    @apply font-sans text-[0.7em] tracking-[0.12em] text-pri;
+  }
 }
