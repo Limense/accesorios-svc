@@ -14,8 +14,6 @@ env:
 
 jobs:
   check:
-    # Se activa solo cuando existe el proyecto Rust (fase 1).
-    if: ${{ hashFiles('Cargo.toml') != '' }}
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
@@ -34,7 +32,6 @@ jobs:
 
   deny:
     # Vulnerabilities, yanked crates, licenses and unknown sources in dependencies.
-    if: ${{ hashFiles('Cargo.toml') != '' }}
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
@@ -42,7 +39,6 @@ jobs:
 
   e2e:
     # A real browser walks through the shop and the panel against the real binary.
-    if: ${{ hashFiles('Cargo.toml') != '' }}
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
