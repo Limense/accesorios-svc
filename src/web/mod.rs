@@ -11,7 +11,7 @@ use std::time::Duration;
 const FORM_BODY_LIMIT: usize = 64 * 1024;
 
 use axum::Router;
-use axum::extract::{DefaultBodyLimit, Path, State};
+use axum::extract::{DefaultBodyLimit, Path, RawQuery, State};
 use axum::http::{HeaderName, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
@@ -39,6 +39,30 @@ use layout::{View, error_page};
 #[derive(RustEmbed)]
 #[folder = "static/"]
 struct Assets;
+
+/// Short content hash of each embedded file, computed once.
+static ASSET_HASHES: std::sync::LazyLock<std::collections::HashMap<String, String>> =
+    std::sync::LazyLock::new(|| {
+        use sha2::{Digest, Sha256};
+        Assets::iter()
+            .filter_map(|name| {
+                let file = Assets::get(&name)?;
+                let digest = Sha256::digest(&file.data);
+                let short: String = digest.iter().take(4).map(|b| format!("{b:02x}")).collect();
+                Some((name.to_string(), short))
+            })
+            .collect()
+    });
+
+/// URL of a file in `static/` that changes whenever its content changes
+/// (`/static/app.css?v=1a2b3c4d`). Browsers can then cache it for a year and
+/// still pick up a new build immediately: no more hard reloads.
+pub fn asset_url(name: &str) -> String {
+    match ASSET_HASHES.get(name) {
+        Some(hash) => format!("/static/{name}?v={hash}"),
+        None => format!("/static/{name}"),
+    }
+}
 
 #[derive(Clone)]
 pub struct AppState {
@@ -153,14 +177,24 @@ async fn health(State(state): State<AppState>) -> Response {
     }
 }
 
-async fn static_file(Path(path): Path<String>) -> Response {
+async fn static_file(Path(path): Path<String>, RawQuery(query): RawQuery) -> Response {
     match Assets::get(&path) {
         Some(file) => {
             let mime = mime_guess::from_path(&path).first_or_octet_stream();
+            // A request carrying the right hash can be cached "forever": a new
+            // build has a different hash, hence a different URL.
+            let versioned = ASSET_HASHES
+                .get(&path)
+                .is_some_and(|h| query.as_deref() == Some(&format!("v={h}")));
+            let cache = if versioned {
+                "public, max-age=31536000, immutable"
+            } else {
+                "public, max-age=3600"
+            };
             (
                 [
                     (header::CONTENT_TYPE, mime.to_string()),
-                    (header::CACHE_CONTROL, "public, max-age=86400".to_string()),
+                    (header::CACHE_CONTROL, cache.to_string()),
                 ],
                 file.data.into_owned(),
             )

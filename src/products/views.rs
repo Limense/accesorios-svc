@@ -278,7 +278,7 @@ pub fn product_form(
                     p class="hint" { a href={"/producto/" (p.slug)} { (v.t("admin.products.view_in_shop")) } }
                 }
             }
-            script src="/static/admin.js" defer {}
+            script src=(crate::web::asset_url("admin.js")) defer {}
         }
     };
     admin_shell(v, title, Some(user), body)

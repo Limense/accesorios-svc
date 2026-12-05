@@ -30,6 +30,16 @@ enum Command {
     CreateUser {
         /// Lowercase letters, digits, '.', '_' or '-' (3 to 32 characters).
         username: String,
+        /// Read the password from standard input (one line) instead of
+        /// asking for it, for scripts: `printf '%s\n' "$PW" | ... --password-stdin`.
+        #[arg(long)]
+        password_stdin: bool,
+    },
+    /// Save the database and the photos into <dest>/<date-time>/ (safe while the server runs).
+    Backup {
+        /// Folder that will hold the backups.
+        #[arg(default_value = "backups")]
+        dest: PathBuf,
     },
     /// Replace the password of an existing admin (forgot-password path).
     SetPassword { username: String },
@@ -80,8 +90,17 @@ async fn main() -> Result<(), AnyError> {
             );
             Ok(())
         }
-        Command::CreateUser { username } => {
-            let password = prompt_new_password()?;
+        Command::CreateUser {
+            username,
+            password_stdin,
+        } => {
+            let password = if password_stdin {
+                let mut line = String::new();
+                std::io::stdin().read_line(&mut line)?;
+                line.trim_end_matches(['\r', '\n']).to_string()
+            } else {
+                prompt_new_password()?
+            };
             let name = auth::create_user(&UserRepository::new(conn), &username, &password).await?;
             println!("Admin {name:?} created. Sign in at /admin/login.");
             Ok(())
@@ -90,6 +109,22 @@ async fn main() -> Result<(), AnyError> {
             let password = prompt_new_password()?;
             let name = auth::set_password(&UserRepository::new(conn), &username, &password).await?;
             println!("Password of {name:?} updated.");
+            Ok(())
+        }
+        Command::Backup { dest } => {
+            let paths = accesorios_svc::products::photos::Paths::from_env();
+            let report = accesorios_svc::backup::run(
+                &conn,
+                &dest,
+                &accesorios_svc::backup::stamp_now(),
+                &paths,
+            )
+            .await?;
+            println!(
+                "Backup saved in {} ({} photo files, database checked).",
+                report.dir.display(),
+                report.photo_files
+            );
             Ok(())
         }
         Command::Serve => {

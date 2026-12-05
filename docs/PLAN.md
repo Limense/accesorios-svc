@@ -23,7 +23,7 @@ Una por sesión. Terminada = criterio cumplido, tests en verde y commit.
 - [x] 2. Panel. Listo si: `create-user` funciona, sin sesión no se entra y se puede crear un producto con foto y stock.
 - [x] 3. Pedidos. Listo si: el total lo calcula el servidor, confirmar descuenta stock una vez y sin stock suficiente no cambia nada.
 - [x] 4. Entrega y pago. Listo si: se marca pagado y entregado y anular devuelve stock una sola vez.
-- [ ] 5. Producción. Listo si: hay pruebas e2e en `e2e/` (Playwright Test), CI, respaldo probado
+- [ ] 5. Producción (5a: e2e, CI, respaldo, assets versionados — hecho; 5b: despliegue — pendiente). Listo si: hay pruebas e2e en `e2e/` (Playwright Test), CI, respaldo probado
       restaurando y despliegue (primero `scp` + systemd + Caddy; luego por tag con Actions).
 
 ## GitHub (práctica para el examen GH-900)
