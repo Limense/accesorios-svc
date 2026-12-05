@@ -26,6 +26,13 @@ pub struct StoreConfig {
     pub currency_symbol: String,
     pub default_locale: String,
     pub locales: Vec<String>,
+    /// IANA zone used to display dates (SQLite stores UTC). Defaults to Lima.
+    #[serde(default = "default_timezone")]
+    pub timezone: String,
+}
+
+fn default_timezone() -> String {
+    "America/Lima".to_string()
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -87,6 +94,11 @@ impl Config {
                 "store.default_locale must be listed in store.locales".into(),
             ));
         }
+        if !crate::time::is_valid_zone(&s.timezone) {
+            return Err(ConfigError::Invalid(
+                "store.timezone must be an IANA name such as America/Lima".into(),
+            ));
+        }
         // These two values are written into a <style> tag, so they must be
         // strict #RRGGBB colors: anything else could inject CSS.
         for (name, value) in [
@@ -123,6 +135,30 @@ locales = ["es", "en"]
 primary = "#9D3B5B"
 accent = "#7A5C12"
 "##;
+
+    #[test]
+    fn timezone_defaults_to_lima_and_must_be_real() {
+        assert_eq!(
+            Config::from_toml(GOOD).unwrap().store.timezone,
+            "America/Lima"
+        );
+        let custom = GOOD.replace(
+            "locales = [\"es\", \"en\"]",
+            "locales = [\"es\", \"en\"]\ntimezone = \"Europe/Madrid\"",
+        );
+        assert_eq!(
+            Config::from_toml(&custom).unwrap().store.timezone,
+            "Europe/Madrid"
+        );
+        let bad = GOOD.replace(
+            "locales = [\"es\", \"en\"]",
+            "locales = [\"es\", \"en\"]\ntimezone = \"Lima\"",
+        );
+        assert!(matches!(
+            Config::from_toml(&bad),
+            Err(ConfigError::Invalid(_))
+        ));
+    }
 
     #[test]
     fn accepts_valid_config() {

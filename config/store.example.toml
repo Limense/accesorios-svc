@@ -6,6 +6,7 @@ currency = "PEN"
 currency_symbol = "S/"
 default_locale = "es"
 locales = ["es", "en"]
+timezone = "America/Lima"   # IANA name; dates in the panel are shown in this zone
 
 [theme]
 # Palette "Rosa suave". Must be #RRGGBB.

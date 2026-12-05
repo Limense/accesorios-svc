@@ -6,8 +6,8 @@ use tokio_rusqlite::Connection;
 use super::cart::CartItem;
 use super::code;
 use super::model::{
-    CancelOutcome, CartLine, ConfirmOutcome, NewOrder, Order, OrderError, OrderLine, OrderRow,
-    OrderStatus, Placed,
+    CancelOutcome, CartLine, ConfirmOutcome, DeliverOutcome, NewOrder, Order, OrderError,
+    OrderFilter, OrderLine, OrderRow, OrderStatus, PayOutcome, Payment, Placed,
 };
 
 #[derive(Clone)]
@@ -148,18 +148,23 @@ impl OrdersRepository {
     }
 
     /// Pending first (oldest first, so nothing is forgotten), then the rest, newest first.
-    pub async fn list(&self) -> Result<Vec<OrderRow>, tokio_rusqlite::Error> {
+    pub async fn list(&self, filter: OrderFilter) -> Result<Vec<OrderRow>, tokio_rusqlite::Error> {
+        // `condition()` returns a fixed string, so formatting it in is safe.
+        let sql = format!(
+            "SELECT o.id, o.code, o.status, o.customer_name, o.total_cents, o.created_at,
+                    (SELECT COALESCE(SUM(quantity), 0) FROM order_items WHERE order_id = o.id),
+                    p.id IS NOT NULL
+             FROM orders o LEFT JOIN payments p ON p.order_id = o.id
+             WHERE {}
+             ORDER BY (o.status = 'pending') DESC,
+                      CASE WHEN o.status = 'pending' THEN o.created_at END ASC,
+                      o.created_at DESC, o.id DESC
+             LIMIT ?1",
+            filter.condition()
+        );
         self.conn
-            .call(|c| {
-                let mut stmt = c.prepare(
-                    "SELECT o.id, o.code, o.status, o.customer_name, o.total_cents, o.created_at,
-                            (SELECT COALESCE(SUM(quantity), 0) FROM order_items WHERE order_id = o.id)
-                     FROM orders o
-                     ORDER BY (o.status = 'pending') DESC,
-                              CASE WHEN o.status = 'pending' THEN o.created_at END ASC,
-                              o.created_at DESC, o.id DESC
-                     LIMIT ?1",
-                )?;
+            .call(move |c| {
+                let mut stmt = c.prepare(&sql)?;
                 let rows = stmt
                     .query_map([LIST_LIMIT], |r| {
                         Ok(OrderRow {
@@ -170,6 +175,7 @@ impl OrdersRepository {
                             total_cents: r.get(4)?,
                             created_at: r.get(5)?,
                             item_count: r.get(6)?,
+                            paid: r.get(7)?,
                         })
                     })?
                     .collect::<Result<Vec<_>, _>>()?;
@@ -242,27 +248,115 @@ impl OrdersRepository {
             .await
     }
 
-    /// Cancels a pending order (no stock was ever taken, so none is returned).
-    /// Cancelling a confirmed order, which must give stock back, comes in phase 4.
+    /// Cancels a pending or confirmed order. A confirmed one gives its stock
+    /// back, exactly once: the status check and the stock update share one
+    /// IMMEDIATE transaction, and a cancelled order can never be cancelled again.
     pub async fn cancel(&self, id: i64) -> Result<CancelOutcome, tokio_rusqlite::Error> {
         self.conn
             .call(move |c| {
                 let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
                 let status: Option<String> = tx
-                    .query_row("SELECT status FROM orders WHERE id = ?1", [id], |r| {
-                        r.get(0)
-                    })
+                    .query_row("SELECT status FROM orders WHERE id = ?1", [id], |r| r.get(0))
                     .optional()?;
                 let Some(status) = status else {
                     return Ok(CancelOutcome::NotFound);
                 };
                 let status = status_of(status);
-                if status != OrderStatus::Pending {
-                    return Ok(CancelOutcome::NotPending(status));
+                match status {
+                    OrderStatus::Pending => {}
+                    OrderStatus::Confirmed => {
+                        // Stock was taken when the order was confirmed.
+                        tx.execute(
+                            "UPDATE variants SET stock = stock + (
+                                 SELECT quantity FROM order_items
+                                 WHERE order_id = ?1 AND variant_id = variants.id)
+                             WHERE id IN (SELECT variant_id FROM order_items WHERE order_id = ?1)",
+                            [id],
+                        )?;
+                    }
+                    OrderStatus::Delivered | OrderStatus::Cancelled => {
+                        return Ok(CancelOutcome::NotCancellable(status));
+                    }
                 }
-                tx.execute("UPDATE orders SET status = 'cancelled' WHERE id = ?1", [id])?;
+                tx.execute(
+                    "UPDATE orders SET status = 'cancelled', cancelled_at = datetime('now') WHERE id = ?1",
+                    [id],
+                )?;
+                let was_paid: bool = tx.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM payments WHERE order_id = ?1)",
+                    [id],
+                    |r| r.get(0),
+                )?;
                 tx.commit()?;
-                Ok(CancelOutcome::Cancelled)
+                Ok(CancelOutcome::Cancelled {
+                    stock_returned: status == OrderStatus::Confirmed,
+                    was_paid,
+                })
+            })
+            .await
+    }
+
+    /// Records the Yape payment for the full total. The amount comes from the
+    /// order, never from the browser. The UNIQUE(order_id) constraint makes a
+    /// repeated request a harmless no-op.
+    pub async fn mark_paid(
+        &self,
+        id: i64,
+        recorded_by: String,
+    ) -> Result<PayOutcome, tokio_rusqlite::Error> {
+        self.conn
+            .call(move |c| {
+                let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+                let row: Option<(String, i64)> = tx
+                    .query_row(
+                        "SELECT status, total_cents FROM orders WHERE id = ?1",
+                        [id],
+                        |r| Ok((r.get(0)?, r.get(1)?)),
+                    )
+                    .optional()?;
+                let Some((status, total)) = row else {
+                    return Ok(PayOutcome::NotFound);
+                };
+                let status = status_of(status);
+                if !matches!(status, OrderStatus::Confirmed | OrderStatus::Delivered) {
+                    return Ok(PayOutcome::NotPayable(status));
+                }
+                let inserted = tx.execute(
+                    "INSERT INTO payments (order_id, amount_cents, recorded_by) VALUES (?1, ?2, ?3)
+                     ON CONFLICT(order_id) DO NOTHING",
+                    params![id, total, recorded_by],
+                )?;
+                tx.commit()?;
+                Ok(if inserted == 1 {
+                    PayOutcome::Paid
+                } else {
+                    PayOutcome::AlreadyPaid
+                })
+            })
+            .await
+    }
+
+    /// Confirmed → delivered. Payment is not required: some customers pay on delivery.
+    pub async fn deliver(&self, id: i64) -> Result<DeliverOutcome, tokio_rusqlite::Error> {
+        self.conn
+            .call(move |c| {
+                let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+                let status: Option<String> = tx
+                    .query_row("SELECT status FROM orders WHERE id = ?1", [id], |r| r.get(0))
+                    .optional()?;
+                let Some(status) = status else {
+                    return Ok(DeliverOutcome::NotFound);
+                };
+                let status = status_of(status);
+                if status != OrderStatus::Confirmed {
+                    return Ok(DeliverOutcome::NotConfirmed(status));
+                }
+                tx.execute(
+                    "UPDATE orders SET status = 'delivered', delivered_at = datetime('now') WHERE id = ?1",
+                    [id],
+                )?;
+                tx.commit()?;
+                Ok(DeliverOutcome::Delivered)
             })
             .await
     }
@@ -271,31 +365,50 @@ impl OrdersRepository {
 fn load(c: &rusqlite::Connection, id: i64) -> Result<Option<Order>, rusqlite::Error> {
     let head = c
         .query_row(
-            "SELECT code, status, customer_name, customer_phone, note, total_cents, created_at
+            "SELECT code, status, customer_name, customer_phone, note, total_cents, created_at,
+                    confirmed_at, delivered_at, cancelled_at
              FROM orders WHERE id = ?1",
             [id],
             |r| {
-                Ok((
-                    r.get::<_, String>(0)?,
-                    r.get::<_, String>(1)?,
-                    r.get::<_, String>(2)?,
-                    r.get::<_, String>(3)?,
-                    r.get::<_, String>(4)?,
-                    r.get::<_, i64>(5)?,
-                    r.get::<_, String>(6)?,
-                ))
+                Ok(Order {
+                    id,
+                    code: r.get(0)?,
+                    status: status_of(r.get(1)?),
+                    customer_name: r.get(2)?,
+                    customer_phone: r.get(3)?,
+                    note: r.get(4)?,
+                    total_cents: r.get(5)?,
+                    created_at: r.get(6)?,
+                    confirmed_at: r.get(7)?,
+                    delivered_at: r.get(8)?,
+                    cancelled_at: r.get(9)?,
+                    payment: None,
+                    lines: Vec::new(),
+                })
             },
         )
         .optional()?;
-    let Some((code, status, customer_name, customer_phone, note, total_cents, created_at)) = head
-    else {
+    let Some(mut order) = head else {
         return Ok(None);
     };
+    order.payment = c
+        .query_row(
+            "SELECT amount_cents, paid_at, recorded_by FROM payments WHERE order_id = ?1",
+            [id],
+            |r| {
+                Ok(Payment {
+                    amount_cents: r.get(0)?,
+                    paid_at: r.get(1)?,
+                    recorded_by: r.get(2)?,
+                })
+            },
+        )
+        .optional()?;
     let mut stmt = c.prepare(
         "SELECT variant_id, product_name, variant_label, unit_price_cents, quantity
          FROM order_items WHERE order_id = ?1 ORDER BY id",
     )?;
-    let lines = stmt
+    order.lines = stmt
         .query_map([id], |r| {
             Ok(OrderLine {
                 variant_id: r.get(0)?,
@@ -306,15 +419,5 @@ fn load(c: &rusqlite::Connection, id: i64) -> Result<Option<Order>, rusqlite::Er
             })
         })?
         .collect::<Result<Vec<_>, _>>()?;
-    Ok(Some(Order {
-        id,
-        code,
-        status: status_of(status),
-        customer_name,
-        customer_phone,
-        note,
-        total_cents,
-        created_at,
-        lines,
-    }))
+    Ok(Some(order))
 }
