@@ -30,7 +30,10 @@ No hay registro público: las cuentas se crean solo por terminal. Variables de e
 ## Pedidos
 
 La clienta arma su carrito en el navegador, hace un pedido pendiente y pasa a WhatsApp con su código.
-En `/admin/pedidos` la dueña lo confirma (recién ahí se descuenta el stock, todo o nada) o lo anula.
+En `/admin/pedidos` la dueña lo confirma (recién ahí se descuenta el stock, todo o nada), registra el pago por Yape
+(uno por pedido, por el total completo), lo marca entregado o lo anula (un pedido confirmado recupera su stock, una sola vez).
+Los pedidos se filtran (pendientes, confirmados, por cobrar, entregados, anulados). Las fechas se muestran en la
+`timezone` de la tienda (nombre IANA en `config/store.toml`, por defecto `America/Lima`).
 
 ## Contribuir
 

@@ -22,7 +22,7 @@ Una por sesión. Terminada = criterio cumplido, tests en verde y commit.
       `locales/` y `/health` responde.
 - [x] 2. Panel. Listo si: `create-user` funciona, sin sesión no se entra y se puede crear un producto con foto y stock.
 - [x] 3. Pedidos. Listo si: el total lo calcula el servidor, confirmar descuenta stock una vez y sin stock suficiente no cambia nada.
-- [ ] 4. Entrega y pago. Listo si: se marca pagado y entregado y anular devuelve stock una sola vez.
+- [x] 4. Entrega y pago. Listo si: se marca pagado y entregado y anular devuelve stock una sola vez.
 - [ ] 5. Producción. Listo si: hay pruebas e2e en `e2e/` (Playwright Test), CI, respaldo probado
       restaurando y despliegue (primero `scp` + systemd + Caddy; luego por tag con Actions).
 

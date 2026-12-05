@@ -4,7 +4,8 @@ use accesorios_svc::db;
 use accesorios_svc::orders::cart::CartItem;
 use accesorios_svc::orders::customer;
 use accesorios_svc::orders::model::{
-    CancelOutcome, ConfirmOutcome, NewOrder, OrderError, OrderStatus,
+    CancelOutcome, ConfirmOutcome, DeliverOutcome, NewOrder, OrderError, OrderFilter, OrderStatus,
+    PayOutcome,
 };
 use accesorios_svc::orders::repository::OrdersRepository;
 use tokio_rusqlite::Connection;
@@ -257,7 +258,10 @@ async fn cancelling_a_pending_order_leaves_stock_alone_and_blocks_confirming() {
     let placed = s.repo.create(order(vec![item(20, 2)])).await.unwrap();
     assert_eq!(
         s.repo.cancel(placed.id).await.unwrap(),
-        CancelOutcome::Cancelled
+        CancelOutcome::Cancelled {
+            stock_returned: false,
+            was_paid: false
+        }
     );
     assert_eq!(stock(&s, 20).await, 5);
     assert_eq!(
@@ -268,16 +272,240 @@ async fn cancelling_a_pending_order_leaves_stock_alone_and_blocks_confirming() {
 }
 
 #[tokio::test]
-async fn a_confirmed_order_cannot_be_cancelled_yet() {
+async fn cancelling_an_unknown_order_is_not_found() {
+    let s = shop().await;
+    assert_eq!(s.repo.cancel(999).await.unwrap(), CancelOutcome::NotFound);
+}
+
+#[tokio::test]
+async fn cancelling_a_confirmed_order_returns_the_stock_exactly_once() {
+    let s = shop().await;
+    let placed = s
+        .repo
+        .create(order(vec![item(10, 2), item(20, 3)]))
+        .await
+        .unwrap();
+    s.repo.confirm(placed.id).await.unwrap();
+    assert_eq!((stock(&s, 10).await, stock(&s, 20).await), (0, 2));
+
+    assert_eq!(
+        s.repo.cancel(placed.id).await.unwrap(),
+        CancelOutcome::Cancelled {
+            stock_returned: true,
+            was_paid: false
+        }
+    );
+    assert_eq!(
+        (stock(&s, 10).await, stock(&s, 20).await),
+        (2, 5),
+        "back to the start"
+    );
+
+    // A second cancel (double click, retry) must not give stock back again.
+    assert_eq!(
+        s.repo.cancel(placed.id).await.unwrap(),
+        CancelOutcome::NotCancellable(OrderStatus::Cancelled)
+    );
+    assert_eq!((stock(&s, 10).await, stock(&s, 20).await), (2, 5));
+    assert_eq!(
+        s.repo.get(placed.id).await.unwrap().unwrap().status,
+        OrderStatus::Cancelled
+    );
+}
+
+#[tokio::test]
+async fn simultaneous_cancellations_return_stock_once() {
+    let s = shop().await;
+    let placed = s.repo.create(order(vec![item(20, 5)])).await.unwrap();
+    s.repo.confirm(placed.id).await.unwrap();
+    let (a, b) = tokio::join!(s.repo.cancel(placed.id), s.repo.cancel(placed.id));
+    let ok = [a.unwrap(), b.unwrap()]
+        .iter()
+        .filter(|o| matches!(o, CancelOutcome::Cancelled { .. }))
+        .count();
+    assert_eq!(ok, 1);
+    assert_eq!(stock(&s, 20).await, 5, "5 back, not 10");
+}
+
+#[tokio::test]
+async fn a_cancelled_order_cannot_be_confirmed_again_to_take_stock_twice() {
     let s = shop().await;
     let placed = s.repo.create(order(vec![item(20, 2)])).await.unwrap();
     s.repo.confirm(placed.id).await.unwrap();
+    s.repo.cancel(placed.id).await.unwrap();
+    assert_eq!(
+        s.repo.confirm(placed.id).await.unwrap(),
+        ConfirmOutcome::NotPending(OrderStatus::Cancelled)
+    );
+    assert_eq!(stock(&s, 20).await, 5);
+}
+
+#[tokio::test]
+async fn a_delivered_order_cannot_be_cancelled() {
+    let s = shop().await;
+    let placed = s.repo.create(order(vec![item(20, 2)])).await.unwrap();
+    s.repo.confirm(placed.id).await.unwrap();
+    s.repo.deliver(placed.id).await.unwrap();
     assert_eq!(
         s.repo.cancel(placed.id).await.unwrap(),
-        CancelOutcome::NotPending(OrderStatus::Confirmed)
+        CancelOutcome::NotCancellable(OrderStatus::Delivered)
     );
-    assert_eq!(stock(&s, 20).await, 3);
-    assert_eq!(s.repo.cancel(999).await.unwrap(), CancelOutcome::NotFound);
+    assert_eq!(
+        stock(&s, 20).await,
+        3,
+        "the goods left the shop: stock stays down"
+    );
+}
+
+#[tokio::test]
+async fn cancelling_a_paid_order_reports_that_a_refund_is_due() {
+    let s = shop().await;
+    let placed = s.repo.create(order(vec![item(20, 1)])).await.unwrap();
+    s.repo.confirm(placed.id).await.unwrap();
+    s.repo.mark_paid(placed.id, "carla".into()).await.unwrap();
+    assert_eq!(
+        s.repo.cancel(placed.id).await.unwrap(),
+        CancelOutcome::Cancelled {
+            stock_returned: true,
+            was_paid: true
+        }
+    );
+    assert_eq!(
+        count(&s, "payments").await,
+        1,
+        "the payment record is kept for the books"
+    );
+}
+
+// ---------- paying ----------
+
+#[tokio::test]
+async fn marking_paid_records_the_full_total_once() {
+    let s = shop().await;
+    let placed = s
+        .repo
+        .create(order(vec![item(10, 2), item(20, 1)]))
+        .await
+        .unwrap();
+    s.repo.confirm(placed.id).await.unwrap();
+
+    assert_eq!(
+        s.repo.mark_paid(placed.id, "carla".into()).await.unwrap(),
+        PayOutcome::Paid
+    );
+    let o = s.repo.get(placed.id).await.unwrap().unwrap();
+    let p = o.payment.expect("payment saved");
+    assert_eq!(p.amount_cents, 2 * 1600 + 1000);
+    assert_eq!(p.recorded_by, "carla");
+
+    // Double click or retry: nothing is recorded twice.
+    assert_eq!(
+        s.repo.mark_paid(placed.id, "carla".into()).await.unwrap(),
+        PayOutcome::AlreadyPaid
+    );
+    assert_eq!(count(&s, "payments").await, 1);
+}
+
+#[tokio::test]
+async fn simultaneous_payments_record_one_row() {
+    let s = shop().await;
+    let placed = s.repo.create(order(vec![item(20, 1)])).await.unwrap();
+    s.repo.confirm(placed.id).await.unwrap();
+    let (a, b) = tokio::join!(
+        s.repo.mark_paid(placed.id, "carla".into()),
+        s.repo.mark_paid(placed.id, "carla".into())
+    );
+    let paid = [a.unwrap(), b.unwrap()]
+        .iter()
+        .filter(|o| **o == PayOutcome::Paid)
+        .count();
+    assert_eq!(paid, 1);
+    assert_eq!(count(&s, "payments").await, 1);
+}
+
+#[tokio::test]
+async fn the_amount_is_the_order_total_even_if_the_price_changes_later() {
+    let s = shop().await;
+    let placed = s.repo.create(order(vec![item(10, 1)])).await.unwrap();
+    s.repo.confirm(placed.id).await.unwrap();
+    s.conn
+        .call(|c| c.execute("UPDATE products SET price_cents = 9900 WHERE id = 1", []))
+        .await
+        .unwrap();
+    s.repo.mark_paid(placed.id, "carla".into()).await.unwrap();
+    assert_eq!(
+        s.repo
+            .get(placed.id)
+            .await
+            .unwrap()
+            .unwrap()
+            .payment
+            .unwrap()
+            .amount_cents,
+        1600
+    );
+}
+
+#[tokio::test]
+async fn only_confirmed_or_delivered_orders_can_be_paid() {
+    let s = shop().await;
+    let pending = s.repo.create(order(vec![item(20, 1)])).await.unwrap();
+    assert_eq!(
+        s.repo.mark_paid(pending.id, "carla".into()).await.unwrap(),
+        PayOutcome::NotPayable(OrderStatus::Pending)
+    );
+    let cancelled = s.repo.create(order(vec![item(20, 1)])).await.unwrap();
+    s.repo.cancel(cancelled.id).await.unwrap();
+    assert_eq!(
+        s.repo
+            .mark_paid(cancelled.id, "carla".into())
+            .await
+            .unwrap(),
+        PayOutcome::NotPayable(OrderStatus::Cancelled)
+    );
+    assert_eq!(
+        s.repo.mark_paid(999, "carla".into()).await.unwrap(),
+        PayOutcome::NotFound
+    );
+    assert_eq!(count(&s, "payments").await, 0);
+
+    let delivered = s.repo.create(order(vec![item(20, 1)])).await.unwrap();
+    s.repo.confirm(delivered.id).await.unwrap();
+    s.repo.deliver(delivered.id).await.unwrap();
+    assert_eq!(
+        s.repo
+            .mark_paid(delivered.id, "carla".into())
+            .await
+            .unwrap(),
+        PayOutcome::Paid,
+        "pay on delivery"
+    );
+}
+
+// ---------- delivering ----------
+
+#[tokio::test]
+async fn delivering_needs_a_confirmed_order_and_leaves_stock_alone() {
+    let s = shop().await;
+    let placed = s.repo.create(order(vec![item(20, 2)])).await.unwrap();
+    assert_eq!(
+        s.repo.deliver(placed.id).await.unwrap(),
+        DeliverOutcome::NotConfirmed(OrderStatus::Pending)
+    );
+    s.repo.confirm(placed.id).await.unwrap();
+    assert_eq!(
+        s.repo.deliver(placed.id).await.unwrap(),
+        DeliverOutcome::Delivered
+    );
+    let o = s.repo.get(placed.id).await.unwrap().unwrap();
+    assert_eq!(o.status, OrderStatus::Delivered);
+    assert!(o.delivered_at.is_some());
+    assert_eq!(stock(&s, 20).await, 3, "delivering takes no stock");
+    assert_eq!(
+        s.repo.deliver(placed.id).await.unwrap(),
+        DeliverOutcome::NotConfirmed(OrderStatus::Delivered)
+    );
+    assert_eq!(s.repo.deliver(999).await.unwrap(), DeliverOutcome::NotFound);
 }
 
 // ---------- listing ----------
@@ -307,7 +535,7 @@ async fn the_list_shows_pending_first_oldest_first() {
         .unwrap();
     s.repo.confirm(second.id).await.unwrap();
 
-    let rows = s.repo.list().await.unwrap();
+    let rows = s.repo.list(OrderFilter::All).await.unwrap();
     let ids: Vec<i64> = rows.iter().map(|r| r.id).collect();
     assert_eq!(
         ids,
@@ -316,6 +544,55 @@ async fn the_list_shows_pending_first_oldest_first() {
     );
     assert_eq!(s.repo.pending_count().await.unwrap(), 2);
     assert_eq!(rows[0].item_count, 1);
+}
+
+#[tokio::test]
+async fn the_filters_pick_the_right_orders() {
+    let s = shop().await;
+    let pending = s.repo.create(order(vec![item(20, 1)])).await.unwrap();
+    let confirmed = s.repo.create(order(vec![item(20, 1)])).await.unwrap();
+    let paid = s.repo.create(order(vec![item(20, 1)])).await.unwrap();
+    let delivered_unpaid = s.repo.create(order(vec![item(20, 1)])).await.unwrap();
+    let cancelled = s.repo.create(order(vec![item(20, 1)])).await.unwrap();
+    for id in [confirmed.id, paid.id, delivered_unpaid.id] {
+        s.repo.confirm(id).await.unwrap();
+    }
+    s.repo.mark_paid(paid.id, "carla".into()).await.unwrap();
+    s.repo.deliver(delivered_unpaid.id).await.unwrap();
+    s.repo.cancel(cancelled.id).await.unwrap();
+
+    let ids = |f: OrderFilter| {
+        let repo = s.repo.clone();
+        async move {
+            let mut v: Vec<i64> = repo.list(f).await.unwrap().iter().map(|r| r.id).collect();
+            v.sort();
+            v
+        }
+    };
+    assert_eq!(ids(OrderFilter::All).await.len(), 5);
+    assert_eq!(ids(OrderFilter::Pending).await, vec![pending.id]);
+    assert_eq!(
+        ids(OrderFilter::Confirmed).await,
+        vec![confirmed.id, paid.id]
+    );
+    assert_eq!(
+        ids(OrderFilter::Unpaid).await,
+        vec![confirmed.id, delivered_unpaid.id]
+    );
+    assert_eq!(ids(OrderFilter::Delivered).await, vec![delivered_unpaid.id]);
+    assert_eq!(ids(OrderFilter::Cancelled).await, vec![cancelled.id]);
+
+    let rows = s.repo.list(OrderFilter::All).await.unwrap();
+    assert!(rows.iter().find(|r| r.id == paid.id).unwrap().paid);
+    assert!(!rows.iter().find(|r| r.id == confirmed.id).unwrap().paid);
+}
+
+#[test]
+fn unknown_filter_values_fall_back_to_all() {
+    assert_eq!(OrderFilter::parse("unpaid"), OrderFilter::Unpaid);
+    for junk in ["", "x", "1 = 1; DROP TABLE orders", "UNPAID"] {
+        assert_eq!(OrderFilter::parse(junk), OrderFilter::All, "{junk}");
+    }
 }
 
 // ---------- cart page data ----------
@@ -345,10 +622,16 @@ async fn the_database_itself_rejects_nonsense() {
         "UPDATE orders SET total_cents = -1 WHERE id = 1",
         "UPDATE order_items SET quantity = 0 WHERE order_id = 1",
         "INSERT INTO order_items (order_id, variant_id, product_name, unit_price_cents, quantity) VALUES (1, 20, 'x', 1, 1)",
+        "INSERT INTO payments (order_id, amount_cents, recorded_by) VALUES (1, -5, 'x')",
+        "INSERT INTO payments (order_id, method, amount_cents, recorded_by) VALUES (1, 'bitcoin', 5, 'x')",
     ];
     assert_eq!(placed.id, 1);
     for sql in bad {
         let r = s.conn.call(move |c| c.execute(sql, [])).await;
         assert!(r.is_err(), "{sql}");
     }
+    // One payment per order, enforced by the database itself.
+    let first = "INSERT INTO payments (order_id, amount_cents, recorded_by) VALUES (1, 5, 'x')";
+    assert!(s.conn.call(move |c| c.execute(first, [])).await.is_ok());
+    assert!(s.conn.call(move |c| c.execute(first, [])).await.is_err());
 }

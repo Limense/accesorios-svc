@@ -31,7 +31,10 @@ Environment variables (all optional): `DATABASE_PATH`, `BIND_ADDR`, `SESSION_SEC
 ## Orders
 
 Shoppers fill a cart in the browser, place a pending order and are sent to WhatsApp with its code.
-In `/admin/pedidos` the owner confirms it (stock is deducted then, all or nothing) or cancels it.
+In `/admin/pedidos` the owner confirms it (stock is deducted then, all or nothing), records the Yape payment
+(one per order, for the full total), marks it delivered, or cancels it (a confirmed order gets its stock back, once).
+Orders can be filtered (pending, confirmed, unpaid, delivered, cancelled). Dates are shown in the shop's
+`timezone` (IANA name in `config/store.toml`, default `America/Lima`).
 
 ## Contributing
 

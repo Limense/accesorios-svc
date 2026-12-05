@@ -646,4 +646,16 @@
   .page-title .order-code {
     @apply font-sans text-[0.7em] tracking-[0.12em] text-pri;
   }
+  .filters {
+    @apply -mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1;
+  }
+  .filters a {
+    @apply inline-flex min-h-11 shrink-0 items-center rounded-full border border-rose bg-white px-4 text-sm font-bold;
+  }
+  .filters a[aria-current="page"] {
+    @apply border-pri bg-pri text-white;
+  }
+  .pills {
+    @apply flex flex-wrap items-center gap-1.5;
+  }
 }

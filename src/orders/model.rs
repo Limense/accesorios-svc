@@ -68,6 +68,14 @@ impl OrderLine {
     }
 }
 
+/// A Yape payment marked by the owner. One per order, always for the full total.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Payment {
+    pub amount_cents: i64,
+    pub paid_at: String,
+    pub recorded_by: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Order {
     pub id: i64,
@@ -78,6 +86,10 @@ pub struct Order {
     pub note: String,
     pub total_cents: i64,
     pub created_at: String,
+    pub confirmed_at: Option<String>,
+    pub delivered_at: Option<String>,
+    pub cancelled_at: Option<String>,
+    pub payment: Option<Payment>,
     pub lines: Vec<OrderLine>,
 }
 
@@ -90,6 +102,7 @@ pub struct OrderRow {
     pub total_cents: i64,
     pub created_at: String,
     pub item_count: i64,
+    pub paid: bool,
 }
 
 /// One cart line as shown on `/carrito`: current data from the database.
@@ -137,8 +150,96 @@ pub enum ConfirmOutcome {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CancelOutcome {
-    Cancelled,
-    /// Only pending orders can be cancelled in this phase.
-    NotPending(OrderStatus),
+    /// `stock_returned`: the order was confirmed, so its stock went back.
+    /// `was_paid`: a Yape payment exists and has to be refunded by hand.
+    Cancelled {
+        stock_returned: bool,
+        was_paid: bool,
+    },
+    /// Already delivered or already cancelled: nothing was changed.
+    NotCancellable(OrderStatus),
     NotFound,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PayOutcome {
+    Paid,
+    /// A double click or a repeated request: nothing was recorded twice.
+    AlreadyPaid,
+    /// Only confirmed or delivered orders can be paid.
+    NotPayable(OrderStatus),
+    NotFound,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DeliverOutcome {
+    Delivered,
+    NotConfirmed(OrderStatus),
+    NotFound,
+}
+
+/// Which orders the admin list shows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum OrderFilter {
+    #[default]
+    All,
+    Pending,
+    Confirmed,
+    /// Confirmed or delivered, but not paid yet.
+    Unpaid,
+    Delivered,
+    Cancelled,
+}
+
+impl OrderFilter {
+    pub const ALL: [Self; 6] = [
+        Self::All,
+        Self::Pending,
+        Self::Confirmed,
+        Self::Unpaid,
+        Self::Delivered,
+        Self::Cancelled,
+    ];
+
+    /// Value used in the URL (`?f=unpaid`).
+    pub fn param(self) -> &'static str {
+        match self {
+            Self::All => "all",
+            Self::Pending => "pending",
+            Self::Confirmed => "confirmed",
+            Self::Unpaid => "unpaid",
+            Self::Delivered => "delivered",
+            Self::Cancelled => "cancelled",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Self {
+        Self::ALL
+            .into_iter()
+            .find(|f| f.param() == raw)
+            .unwrap_or_default()
+    }
+
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::All => "orders.filter.all",
+            Self::Pending => "orders.filter.pending",
+            Self::Confirmed => "orders.filter.confirmed",
+            Self::Unpaid => "orders.filter.unpaid",
+            Self::Delivered => "orders.filter.delivered",
+            Self::Cancelled => "orders.filter.cancelled",
+        }
+    }
+
+    /// Fixed SQL condition (never built from user input).
+    pub fn condition(self) -> &'static str {
+        match self {
+            Self::All => "1 = 1",
+            Self::Pending => "o.status = 'pending'",
+            Self::Confirmed => "o.status = 'confirmed'",
+            Self::Unpaid => "o.status IN ('confirmed', 'delivered') AND p.id IS NULL",
+            Self::Delivered => "o.status = 'delivered'",
+            Self::Cancelled => "o.status = 'cancelled'",
+        }
+    }
 }
