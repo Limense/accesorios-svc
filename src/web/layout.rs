@@ -76,9 +76,9 @@ pub fn layout(
                     (store)
                 }
                 link rel="preload" href="/static/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin;
-                link rel="stylesheet" href="/static/app.css";
+                link rel="stylesheet" href=(crate::web::asset_url("app.css"));
                 style { (PreEscaped(theme_css(v.cfg))) }
-                script src="/static/cart.js" defer {}
+                script src=(crate::web::asset_url("cart.js")) defer {}
             }
             body {
                 div class="strip" { (v.t("strip.text")) }

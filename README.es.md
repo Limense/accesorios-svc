@@ -35,6 +35,17 @@ En `/admin/pedidos` la dueña lo confirma (recién ahí se descuenta el stock, t
 Los pedidos se filtran (pendientes, confirmados, por cobrar, entregados, anulados). Las fechas se muestran en la
 `timezone` de la tienda (nombre IANA en `config/store.toml`, por defecto `America/Lima`).
 
+## Respaldos
+
+`accesorios-svc backup [carpeta]` guarda la base de datos y las fotos en `<carpeta>/<fecha-hora>/`
+(por defecto `backups/`). Se puede usar con el servidor encendido y revisa la copia antes de dar el OK.
+Para restaurar: detén el servicio, devuelve `store.db` como archivo de base de datos y las carpetas `uploads/` y `originals/` a su lugar.
+
+## Pruebas
+
+`cargo test` para las pruebas de Rust; `cd e2e && npm ci && npx playwright install chromium && npx playwright test`
+para las de navegador (compila antes con `cargo build`).
+
 ## Contribuir
 
 Ver [CONTRIBUTING.md](CONTRIBUTING.md). Reportes de seguridad: [SECURITY.md](SECURITY.md).

@@ -31,7 +31,7 @@ pub fn routes() -> Router<AppState> {
 
 async fn admin_root(user: Result<AdminUser, AdminRejection>) -> Redirect {
     match user {
-        Ok(_) => Redirect::to("/admin/productos"),
+        Ok(_) => Redirect::to("/admin/pedidos"),
         Err(_) => Redirect::to("/admin/login"),
     }
 }
@@ -85,7 +85,7 @@ async fn login_form(
     user: Result<AdminUser, AdminRejection>,
 ) -> Response {
     if user.is_ok() {
-        return Redirect::to("/admin/productos").into_response();
+        return Redirect::to("/admin/pedidos").into_response();
     }
     login_response(&state, &headers, StatusCode::OK, "", None)
 }
@@ -183,7 +183,7 @@ async fn login_submit(
             ),
             (header::SET_COOKIE, cookies::expire(LOGIN_COOKIE, secure)),
         ]),
-        Redirect::to("/admin/productos"),
+        Redirect::to("/admin/pedidos"),
     )
         .into_response()
 }

@@ -66,7 +66,7 @@ async fn correct_credentials_start_a_hardened_session() {
     )
     .await;
     assert_eq!(r.status, StatusCode::SEE_OTHER);
-    assert_eq!(r.location(), Some("/admin/productos"));
+    assert_eq!(r.location(), Some("/admin/pedidos"));
     let session = r.raw_set_cookie("store_session").unwrap();
     for flag in ["HttpOnly", "SameSite=Lax", "Secure", "Path=/admin"] {
         assert!(session.contains(flag), "{session} lacks {flag}");
@@ -83,11 +83,11 @@ async fn a_signed_in_visitor_is_recognised() {
     let t = test_app().await;
     let s = sign_in(&t).await;
     let r = send(&t.app, get("/admin", Some(&s.cookie))).await;
-    assert_eq!(r.location(), Some("/admin/productos"));
+    assert_eq!(r.location(), Some("/admin/pedidos"));
     let login = send(&t.app, get("/admin/login", Some(&s.cookie))).await;
     assert_eq!(
         login.location(),
-        Some("/admin/productos"),
+        Some("/admin/pedidos"),
         "no need to sign in twice"
     );
 }

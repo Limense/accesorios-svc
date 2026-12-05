@@ -18,7 +18,7 @@ pub fn admin_shell(v: &View<'_>, title: &str, user: Option<&AdminUser>, body: Ma
                 meta name="robots" content="noindex, nofollow";
                 title { (title) " · " (v.cfg.store.name) " · " (v.t("admin.panel")) }
                 link rel="preload" href="/static/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin;
-                link rel="stylesheet" href="/static/app.css";
+                link rel="stylesheet" href=(crate::web::asset_url("app.css"));
                 style { (PreEscaped(theme_css(v.cfg))) }
             }
             body class="admin" {

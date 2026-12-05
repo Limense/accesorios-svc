@@ -4,6 +4,7 @@
 //! `repository` (SQL) live side by side, like in cnsv-kiosco.
 
 pub mod auth;
+pub mod backup;
 pub mod catalog;
 pub mod config;
 pub mod db;

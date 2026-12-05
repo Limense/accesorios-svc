@@ -277,3 +277,36 @@ async fn static_css_is_served_with_the_right_type() {
     assert_eq!(response.status(), StatusCode::OK);
     assert_eq!(response.headers()[header::CONTENT_TYPE], "text/css");
 }
+
+#[tokio::test]
+async fn versioned_assets_are_cached_for_a_year_and_unversioned_ones_briefly() {
+    let (app, _) = seeded().await;
+    let (_, page) = get(&app, "/").await;
+    let url = page
+        .split('"')
+        .find(|p| p.starts_with("/static/app.css?v="))
+        .expect("the page links a versioned stylesheet")
+        .to_string();
+    let versioned = app
+        .clone()
+        .oneshot(Request::builder().uri(&url).body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(
+        versioned.headers()[header::CACHE_CONTROL],
+        "public, max-age=31536000, immutable"
+    );
+    // A wrong or missing hash never gets the long cache.
+    for uri in ["/static/app.css", "/static/app.css?v=deadbeef"] {
+        let r = app
+            .clone()
+            .oneshot(Request::builder().uri(uri).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(
+            r.headers()[header::CACHE_CONTROL],
+            "public, max-age=3600",
+            "{uri}"
+        );
+    }
+}

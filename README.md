@@ -36,6 +36,17 @@ In `/admin/pedidos` the owner confirms it (stock is deducted then, all or nothin
 Orders can be filtered (pending, confirmed, unpaid, delivered, cancelled). Dates are shown in the shop's
 `timezone` (IANA name in `config/store.toml`, default `America/Lima`).
 
+## Backups
+
+`accesorios-svc backup [folder]` saves the database and the photos into `<folder>/<date-time>/`
+(default `backups/`). It is safe while the server runs and checks the copy before reporting success.
+To restore: stop the service, put `store.db` back as the database file and the `uploads/` and `originals/` folders in place.
+
+## Tests
+
+`cargo test` for the Rust tests; `cd e2e && npm ci && npx playwright install chromium && npx playwright test`
+for the browser tests (build the binary first with `cargo build`).
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
